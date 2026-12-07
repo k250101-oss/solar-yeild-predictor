@@ -1,0 +1,2946 @@
+{
+  "split": {
+    "train_samples": 5816,
+    "test_samples": 1460,
+    "unseen_site_samples": 365,
+    "train_sites": [
+      "Islamabad",
+      "Karachi",
+      "Lahore",
+      "Quetta"
+    ],
+    "unseen_site": "Multan",
+    "train_start": "2021-01-08",
+    "train_end": "2024-12-31",
+    "test_start": "2025-01-01",
+    "test_end": "2025-12-31",
+    "class_thresholds_ratio": {
+      "poor_max": 0.7488,
+      "ok_max": 0.8607
+    }
+  },
+  "baselines": {
+    "regression": {
+      "Persistence (Tomorrow = Today)": {
+        "mae": 1.6416,
+        "rmse": 2.8224,
+        "r2": 0.7352
+      },
+      "Day-of-Year Historical Mean": {
+        "mae": 2.921,
+        "rmse": 3.7952,
+        "r2": 0.5213
+      }
+    },
+    "normalized_yield": {
+      "Persistence (Tomorrow = Today)": {
+        "mae": 0.3112,
+        "rmse": 0.5375,
+        "r2": 0.7059
+      },
+      "Day-of-Year Historical Mean": {
+        "mae": 0.56,
+        "rmse": 0.7229,
+        "r2": 0.468
+      }
+    },
+    "classification": {
+      "Majority Class (Good)": {
+        "accuracy": 0.3452,
+        "f1_macro": 0.1711
+      }
+    }
+  },
+  "unseen_baselines": {
+    "regression": {
+      "Persistence (Tomorrow = Today)": {
+        "mae": 1.2097,
+        "rmse": 2.3547,
+        "r2": 0.7263
+      },
+      "Day-of-Year Historical Mean": {
+        "mae": 1.5729,
+        "rmse": 2.5057,
+        "r2": 0.6901
+      }
+    },
+    "normalized_yield": {
+      "Persistence (Tomorrow = Today)": {
+        "mae": 0.229,
+        "rmse": 0.4427,
+        "r2": 0.6661
+      },
+      "Day-of-Year Historical Mean": {
+        "mae": 0.3185,
+        "rmse": 0.4934,
+        "r2": 0.5853
+      }
+    },
+    "classification": {
+      "Majority Class (Good)": {
+        "accuracy": 0.0932,
+        "f1_macro": 0.0568
+      }
+    }
+  },
+  "regression_models": {
+    "Linear Regression": {
+      "mae": 1.1081,
+      "rmse": 1.6027,
+      "r2": 0.9146,
+      "cv_mae_folds": [
+        1.0225,
+        1.1617,
+        1.1736,
+        1.2248,
+        1.0634
+      ],
+      "cv_mae_mean": 1.1292
+    },
+    "Ridge (alpha=10.0)": {
+      "mae": 1.1,
+      "rmse": 1.6023,
+      "r2": 0.9147,
+      "cv_mae_folds": [
+        0.987,
+        1.1407,
+        1.1702,
+        1.2308,
+        1.0576
+      ],
+      "cv_mae_mean": 1.1172
+    },
+    "Gradient Boosting": {
+      "best_param": "absolute_error, leaves=31, min_leaf=20, l2=1.0",
+      "mae": 0.8385,
+      "rmse": 1.4086,
+      "r2": 0.9341,
+      "cv_mae_folds": [
+        0.8756,
+        0.9797,
+        1.0671,
+        0.8577,
+        0.8068
+      ],
+      "cv_mae_mean": 0.9174,
+      "tuning": [
+        {
+          "param": "abs leaves=15 leaf=20 l2=1.0",
+          "cv_mae": 0.9206
+        },
+        {
+          "param": "abs leaves=15 leaf=20 l2=5.0",
+          "cv_mae": 0.9225
+        },
+        {
+          "param": "abs leaves=15 leaf=50 l2=1.0",
+          "cv_mae": 0.9305
+        },
+        {
+          "param": "abs leaves=15 leaf=50 l2=5.0",
+          "cv_mae": 0.9311
+        },
+        {
+          "param": "abs leaves=31 leaf=20 l2=1.0",
+          "cv_mae": 0.9174
+        },
+        {
+          "param": "abs leaves=31 leaf=20 l2=5.0",
+          "cv_mae": 0.9244
+        },
+        {
+          "param": "abs leaves=31 leaf=50 l2=1.0",
+          "cv_mae": 0.9262
+        },
+        {
+          "param": "abs leaves=31 leaf=50 l2=5.0",
+          "cv_mae": 0.9314
+        },
+        {
+          "param": "squ leaves=15 leaf=20 l2=1.0",
+          "cv_mae": 0.9289
+        },
+        {
+          "param": "squ leaves=15 leaf=20 l2=5.0",
+          "cv_mae": 0.9268
+        },
+        {
+          "param": "squ leaves=15 leaf=50 l2=1.0",
+          "cv_mae": 0.9404
+        },
+        {
+          "param": "squ leaves=15 leaf=50 l2=5.0",
+          "cv_mae": 0.9378
+        },
+        {
+          "param": "squ leaves=31 leaf=20 l2=1.0",
+          "cv_mae": 0.9227
+        },
+        {
+          "param": "squ leaves=31 leaf=20 l2=5.0",
+          "cv_mae": 0.9246
+        },
+        {
+          "param": "squ leaves=31 leaf=50 l2=1.0",
+          "cv_mae": 0.9302
+        },
+        {
+          "param": "squ leaves=31 leaf=50 l2=5.0",
+          "cv_mae": 0.9298
+        }
+      ]
+    }
+  },
+  "unseen_regression_models": {
+    "Linear Regression": {
+      "mae": 1.0708,
+      "rmse": 1.466,
+      "r2": 0.8939
+    },
+    "Ridge (alpha=10.0)": {
+      "mae": 1.0337,
+      "rmse": 1.4482,
+      "r2": 0.8965
+    },
+    "Gradient Boosting": {
+      "mae": 1.1548,
+      "rmse": 1.7512,
+      "r2": 0.8486
+    }
+  },
+  "yield_models": {
+    "Linear Regression (Yield)": {
+      "mae": 0.2124,
+      "rmse": 0.3102,
+      "r2": 0.9021,
+      "cv_mae_folds": [
+        0.1964,
+        0.2216,
+        0.2271,
+        0.2384,
+        0.1988
+      ],
+      "cv_mae_mean": 0.2165
+    },
+    "Gradient Boosting (Yield)": {
+      "best_param": "absolute_error, leaves=15, min_leaf=20, l2=1.0",
+      "mae": 0.1653,
+      "rmse": 0.2725,
+      "r2": 0.9244,
+      "cv_mae_folds": [
+        0.176,
+        0.1855,
+        0.2063,
+        0.1729,
+        0.1572
+      ],
+      "cv_mae_mean": 0.1796,
+      "tuning": [
+        {
+          "param": "abs leaves=15 leaf=20 l2=1.0",
+          "cv_mae": 0.1796
+        },
+        {
+          "param": "abs leaves=15 leaf=20 l2=5.0",
+          "cv_mae": 0.1813
+        },
+        {
+          "param": "abs leaves=15 leaf=50 l2=1.0",
+          "cv_mae": 0.1823
+        },
+        {
+          "param": "abs leaves=15 leaf=50 l2=5.0",
+          "cv_mae": 0.1821
+        },
+        {
+          "param": "abs leaves=31 leaf=20 l2=1.0",
+          "cv_mae": 0.1811
+        },
+        {
+          "param": "abs leaves=31 leaf=20 l2=5.0",
+          "cv_mae": 0.18
+        },
+        {
+          "param": "abs leaves=31 leaf=50 l2=1.0",
+          "cv_mae": 0.182
+        },
+        {
+          "param": "abs leaves=31 leaf=50 l2=5.0",
+          "cv_mae": 0.1818
+        },
+        {
+          "param": "squ leaves=15 leaf=20 l2=1.0",
+          "cv_mae": 0.1838
+        },
+        {
+          "param": "squ leaves=15 leaf=20 l2=5.0",
+          "cv_mae": 0.1838
+        },
+        {
+          "param": "squ leaves=15 leaf=50 l2=1.0",
+          "cv_mae": 0.1845
+        },
+        {
+          "param": "squ leaves=15 leaf=50 l2=5.0",
+          "cv_mae": 0.1828
+        },
+        {
+          "param": "squ leaves=31 leaf=20 l2=1.0",
+          "cv_mae": 0.1817
+        },
+        {
+          "param": "squ leaves=31 leaf=20 l2=5.0",
+          "cv_mae": 0.1829
+        },
+        {
+          "param": "squ leaves=31 leaf=50 l2=1.0",
+          "cv_mae": 0.1827
+        },
+        {
+          "param": "squ leaves=31 leaf=50 l2=5.0",
+          "cv_mae": 0.1824
+        }
+      ]
+    }
+  },
+  "unseen_yield_models": {
+    "Linear Regression (Yield)": {
+      "mae": 0.2031,
+      "rmse": 0.2799,
+      "r2": 0.8666
+    },
+    "Gradient Boosting (Yield)": {
+      "mae": 0.1954,
+      "rmse": 0.3158,
+      "r2": 0.83
+    }
+  },
+  "classification_models": {
+    "KNN": {
+      "best_param": "k=11",
+      "accuracy": 0.8055,
+      "f1_macro": 0.804,
+      "cv_accuracy_folds": [
+        0.6109,
+        0.7967,
+        0.6914,
+        0.6842,
+        0.7637
+      ],
+      "cv_accuracy_mean": 0.7094,
+      "confusion_matrix": [
+        [
+          371,
+          68,
+          20
+        ],
+        [
+          80,
+          353,
+          64
+        ],
+        [
+          4,
+          48,
+          452
+        ]
+      ],
+      "per_class": {
+        "Poor": {
+          "precision": 0.8154,
+          "recall": 0.8083,
+          "f1": 0.8118,
+          "support": 459
+        },
+        "OK": {
+          "precision": 0.7527,
+          "recall": 0.7103,
+          "f1": 0.7308,
+          "support": 497
+        },
+        "Good": {
+          "precision": 0.8433,
+          "recall": 0.8968,
+          "f1": 0.8692,
+          "support": 504
+        }
+      },
+      "tuning": [
+        {
+          "param": "k=5",
+          "cv_accuracy": 0.7003
+        },
+        {
+          "param": "k=11",
+          "cv_accuracy": 0.7094
+        },
+        {
+          "param": "k=21",
+          "cv_accuracy": 0.7042
+        }
+      ]
+    },
+    "Decision Tree": {
+      "best_param": "max_depth=5",
+      "accuracy": 0.8479,
+      "f1_macro": 0.8478,
+      "cv_accuracy_folds": [
+        0.7234,
+        0.8349,
+        0.7647,
+        0.7038,
+        0.8111
+      ],
+      "cv_accuracy_mean": 0.7676,
+      "confusion_matrix": [
+        [
+          405,
+          47,
+          7
+        ],
+        [
+          82,
+          384,
+          31
+        ],
+        [
+          2,
+          53,
+          449
+        ]
+      ],
+      "per_class": {
+        "Poor": {
+          "precision": 0.8282,
+          "recall": 0.8824,
+          "f1": 0.8544,
+          "support": 459
+        },
+        "OK": {
+          "precision": 0.7934,
+          "recall": 0.7726,
+          "f1": 0.7829,
+          "support": 497
+        },
+        "Good": {
+          "precision": 0.922,
+          "recall": 0.8909,
+          "f1": 0.9062,
+          "support": 504
+        }
+      },
+      "tuning": [
+        {
+          "param": "max_depth=3",
+          "cv_accuracy": 0.747
+        },
+        {
+          "param": "max_depth=5",
+          "cv_accuracy": 0.7676
+        },
+        {
+          "param": "max_depth=7",
+          "cv_accuracy": 0.7527
+        }
+      ]
+    },
+    "Logistic Regression": {
+      "best_param": "C=1.0",
+      "accuracy": 0.8329,
+      "f1_macro": 0.8283,
+      "cv_accuracy_folds": [
+        0.775,
+        0.8483,
+        0.7926,
+        0.7884,
+        0.8442
+      ],
+      "cv_accuracy_mean": 0.8097,
+      "confusion_matrix": [
+        [
+          412,
+          42,
+          5
+        ],
+        [
+          87,
+          327,
+          83
+        ],
+        [
+          2,
+          25,
+          477
+        ]
+      ],
+      "per_class": {
+        "Poor": {
+          "precision": 0.8224,
+          "recall": 0.8976,
+          "f1": 0.8583,
+          "support": 459
+        },
+        "OK": {
+          "precision": 0.8299,
+          "recall": 0.6579,
+          "f1": 0.734,
+          "support": 497
+        },
+        "Good": {
+          "precision": 0.8442,
+          "recall": 0.9464,
+          "f1": 0.8924,
+          "support": 504
+        }
+      },
+      "tuning": [
+        {
+          "param": "C=0.1",
+          "cv_accuracy": 0.8035
+        },
+        {
+          "param": "C=1.0",
+          "cv_accuracy": 0.8097
+        },
+        {
+          "param": "C=10.0",
+          "cv_accuracy": 0.8076
+        }
+      ]
+    },
+    "MLP Neural Network": {
+      "best_param": "layers=(32,)",
+      "accuracy": 0.8486,
+      "f1_macro": 0.847,
+      "cv_accuracy_folds": [
+        0.7657,
+        0.8555,
+        0.8029,
+        0.7884,
+        0.8462
+      ],
+      "cv_accuracy_mean": 0.8118,
+      "confusion_matrix": [
+        [
+          398,
+          56,
+          5
+        ],
+        [
+          70,
+          370,
+          57
+        ],
+        [
+          2,
+          31,
+          471
+        ]
+      ],
+      "per_class": {
+        "Poor": {
+          "precision": 0.8468,
+          "recall": 0.8671,
+          "f1": 0.8568,
+          "support": 459
+        },
+        "OK": {
+          "precision": 0.8096,
+          "recall": 0.7445,
+          "f1": 0.7757,
+          "support": 497
+        },
+        "Good": {
+          "precision": 0.8837,
+          "recall": 0.9345,
+          "f1": 0.9084,
+          "support": 504
+        }
+      },
+      "tuning": [
+        {
+          "param": "layers=(32,)",
+          "cv_accuracy": 0.8118
+        },
+        {
+          "param": "layers=(64, 32)",
+          "cv_accuracy": 0.8091
+        }
+      ]
+    },
+    "Gradient Boosting": {
+      "best_param": "depth=3, leaves=15",
+      "accuracy": 0.8644,
+      "f1_macro": 0.863,
+      "cv_accuracy_folds": [
+        0.7554,
+        0.8524,
+        0.7936,
+        0.7957,
+        0.87
+      ],
+      "cv_accuracy_mean": 0.8134,
+      "confusion_matrix": [
+        [
+          416,
+          33,
+          10
+        ],
+        [
+          82,
+          380,
+          35
+        ],
+        [
+          4,
+          34,
+          466
+        ]
+      ],
+      "per_class": {
+        "Poor": {
+          "precision": 0.8287,
+          "recall": 0.9063,
+          "f1": 0.8658,
+          "support": 459
+        },
+        "OK": {
+          "precision": 0.8501,
+          "recall": 0.7646,
+          "f1": 0.8051,
+          "support": 497
+        },
+        "Good": {
+          "precision": 0.9119,
+          "recall": 0.9246,
+          "f1": 0.9182,
+          "support": 504
+        }
+      },
+      "tuning": [
+        {
+          "param": "depth=3, leaves=15",
+          "cv_accuracy": 0.8134
+        },
+        {
+          "param": "depth=4, leaves=31",
+          "cv_accuracy": 0.8107
+        },
+        {
+          "param": "depth=5, leaves=31",
+          "cv_accuracy": 0.8087
+        }
+      ]
+    }
+  },
+  "unseen_classification_models": {
+    "KNN": {
+      "accuracy": 0.7342,
+      "f1_macro": 0.6576
+    },
+    "Decision Tree": {
+      "accuracy": 0.8274,
+      "f1_macro": 0.7946
+    },
+    "Logistic Regression": {
+      "accuracy": 0.7808,
+      "f1_macro": 0.7518
+    },
+    "MLP Neural Network": {
+      "accuracy": 0.8164,
+      "f1_macro": 0.8035
+    },
+    "Gradient Boosting": {
+      "accuracy": 0.8027,
+      "f1_macro": 0.7801
+    }
+  },
+  "residuals": {
+    "by_season": [
+      {
+        "group": "Winter",
+        "count": 450,
+        "mae": 0.733,
+        "bias": -0.127,
+        "r2": 0.839
+      },
+      {
+        "group": "Spring",
+        "count": 460,
+        "mae": 0.842,
+        "bias": -0.308,
+        "r2": 0.88
+      },
+      {
+        "group": "Monsoon",
+        "count": 610,
+        "mae": 1.347,
+        "bias": -0.424,
+        "r2": 0.808
+      },
+      {
+        "group": "Autumn",
+        "count": 305,
+        "mae": 0.35,
+        "bias": -0.064,
+        "r2": 0.941
+      }
+    ],
+    "by_sky": [
+      {
+        "group": "Clear (<25%)",
+        "count": 1068,
+        "mae": 0.598,
+        "bias": -0.227,
+        "r2": 0.957
+      },
+      {
+        "group": "Partly Cloudy",
+        "count": 411,
+        "mae": 1.115,
+        "bias": -0.303,
+        "r2": 0.891
+      },
+      {
+        "group": "Cloudy (>60%)",
+        "count": 346,
+        "mae": 1.585,
+        "bias": -0.318,
+        "r2": 0.806
+      }
+    ],
+    "by_site": [
+      {
+        "group": "Karachi",
+        "count": 365,
+        "mae": 0.914,
+        "bias": -0.12,
+        "r2": 0.853
+      },
+      {
+        "group": "Lahore",
+        "count": 365,
+        "mae": 0.881,
+        "bias": -0.18,
+        "r2": 0.908
+      },
+      {
+        "group": "Islamabad",
+        "count": 365,
+        "mae": 0.897,
+        "bias": -0.098,
+        "r2": 0.922
+      },
+      {
+        "group": "Quetta",
+        "count": 365,
+        "mae": 0.662,
+        "bias": -0.012,
+        "r2": 0.966
+      },
+      {
+        "group": "Multan",
+        "count": 365,
+        "mae": 1.155,
+        "bias": -0.897,
+        "r2": 0.849
+      }
+    ]
+  },
+  "default_regressor": "Gradient Boosting",
+  "best_regressor": "Gradient Boosting",
+  "best_yield_regressor": "Gradient Boosting (Yield)",
+  "best_classifier": "Gradient Boosting",
+  "test_predictions": [
+    {
+      "date": "2025-01-01",
+      "actual_radiation": 14.93,
+      "predicted_radiation": 14.68,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-02",
+      "actual_radiation": 13.58,
+      "predicted_radiation": 13.34,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-01-03",
+      "actual_radiation": 14.98,
+      "predicted_radiation": 15.01,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-04",
+      "actual_radiation": 15.18,
+      "predicted_radiation": 15.15,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-05",
+      "actual_radiation": 15.59,
+      "predicted_radiation": 15.43,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-06",
+      "actual_radiation": 15.78,
+      "predicted_radiation": 15.72,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-07",
+      "actual_radiation": 16.07,
+      "predicted_radiation": 15.75,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-08",
+      "actual_radiation": 16.02,
+      "predicted_radiation": 16.06,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-09",
+      "actual_radiation": 16.03,
+      "predicted_radiation": 16.04,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-10",
+      "actual_radiation": 15.29,
+      "predicted_radiation": 15.83,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-11",
+      "actual_radiation": 15.8,
+      "predicted_radiation": 15.57,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-12",
+      "actual_radiation": 15.95,
+      "predicted_radiation": 15.89,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-13",
+      "actual_radiation": 15.99,
+      "predicted_radiation": 15.96,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-14",
+      "actual_radiation": 15.75,
+      "predicted_radiation": 16.07,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-15",
+      "actual_radiation": 15.51,
+      "predicted_radiation": 15.73,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-01-16",
+      "actual_radiation": 16.02,
+      "predicted_radiation": 15.62,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-17",
+      "actual_radiation": 16.38,
+      "predicted_radiation": 16.02,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-18",
+      "actual_radiation": 16.36,
+      "predicted_radiation": 16.33,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-19",
+      "actual_radiation": 16.25,
+      "predicted_radiation": 16.46,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-20",
+      "actual_radiation": 16.32,
+      "predicted_radiation": 16.39,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-21",
+      "actual_radiation": 16.41,
+      "predicted_radiation": 16.45,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-22",
+      "actual_radiation": 16.44,
+      "predicted_radiation": 16.42,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-23",
+      "actual_radiation": 16.91,
+      "predicted_radiation": 16.55,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-24",
+      "actual_radiation": 17.24,
+      "predicted_radiation": 17.09,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-25",
+      "actual_radiation": 17.46,
+      "predicted_radiation": 17.38,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-26",
+      "actual_radiation": 17.48,
+      "predicted_radiation": 17.56,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-27",
+      "actual_radiation": 17.49,
+      "predicted_radiation": 17.64,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-28",
+      "actual_radiation": 17.22,
+      "predicted_radiation": 16.83,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-29",
+      "actual_radiation": 16.93,
+      "predicted_radiation": 17.37,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-30",
+      "actual_radiation": 17.59,
+      "predicted_radiation": 17.18,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-01-31",
+      "actual_radiation": 18.17,
+      "predicted_radiation": 17.78,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-01",
+      "actual_radiation": 18.09,
+      "predicted_radiation": 18.2,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-02",
+      "actual_radiation": 17.99,
+      "predicted_radiation": 18.2,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-03",
+      "actual_radiation": 18.07,
+      "predicted_radiation": 18.14,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-04",
+      "actual_radiation": 17.9,
+      "predicted_radiation": 18.08,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-05",
+      "actual_radiation": 18.81,
+      "predicted_radiation": 18.18,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-06",
+      "actual_radiation": 18.63,
+      "predicted_radiation": 18.49,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-07",
+      "actual_radiation": 18.72,
+      "predicted_radiation": 18.1,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-08",
+      "actual_radiation": 18.3,
+      "predicted_radiation": 18.12,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-09",
+      "actual_radiation": 18.93,
+      "predicted_radiation": 18.46,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-10",
+      "actual_radiation": 18.6,
+      "predicted_radiation": 18.73,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-11",
+      "actual_radiation": 18.42,
+      "predicted_radiation": 18.34,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-12",
+      "actual_radiation": 18.81,
+      "predicted_radiation": 18.96,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-13",
+      "actual_radiation": 19.02,
+      "predicted_radiation": 19.09,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-14",
+      "actual_radiation": 18.76,
+      "predicted_radiation": 18.76,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-15",
+      "actual_radiation": 18.91,
+      "predicted_radiation": 18.59,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-16",
+      "actual_radiation": 17.88,
+      "predicted_radiation": 19.21,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-02-17",
+      "actual_radiation": 18.09,
+      "predicted_radiation": 17.86,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-02-18",
+      "actual_radiation": 19.12,
+      "predicted_radiation": 18.16,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-19",
+      "actual_radiation": 19.47,
+      "predicted_radiation": 18.95,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-20",
+      "actual_radiation": 20.04,
+      "predicted_radiation": 19.95,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-21",
+      "actual_radiation": 11.82,
+      "predicted_radiation": 19.35,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-02-22",
+      "actual_radiation": 20.31,
+      "predicted_radiation": 19.87,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-23",
+      "actual_radiation": 19.79,
+      "predicted_radiation": 19.61,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-02-24",
+      "actual_radiation": 18.0,
+      "predicted_radiation": 17.81,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-02-25",
+      "actual_radiation": 14.19,
+      "predicted_radiation": 16.86,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-02-26",
+      "actual_radiation": 18.48,
+      "predicted_radiation": 16.2,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-02-27",
+      "actual_radiation": 14.54,
+      "predicted_radiation": 17.56,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-02-28",
+      "actual_radiation": 18.12,
+      "predicted_radiation": 16.44,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-03-01",
+      "actual_radiation": 20.89,
+      "predicted_radiation": 20.23,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-02",
+      "actual_radiation": 20.56,
+      "predicted_radiation": 21.07,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-03",
+      "actual_radiation": 20.78,
+      "predicted_radiation": 20.94,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-04",
+      "actual_radiation": 22.86,
+      "predicted_radiation": 21.05,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-05",
+      "actual_radiation": 22.6,
+      "predicted_radiation": 22.78,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-06",
+      "actual_radiation": 21.97,
+      "predicted_radiation": 22.59,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-07",
+      "actual_radiation": 21.92,
+      "predicted_radiation": 22.12,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-08",
+      "actual_radiation": 21.8,
+      "predicted_radiation": 22.14,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-09",
+      "actual_radiation": 20.96,
+      "predicted_radiation": 21.13,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-10",
+      "actual_radiation": 22.36,
+      "predicted_radiation": 20.59,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-11",
+      "actual_radiation": 22.82,
+      "predicted_radiation": 22.44,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-12",
+      "actual_radiation": 22.33,
+      "predicted_radiation": 22.42,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-13",
+      "actual_radiation": 22.17,
+      "predicted_radiation": 22.75,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-14",
+      "actual_radiation": 21.93,
+      "predicted_radiation": 21.72,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-15",
+      "actual_radiation": 22.9,
+      "predicted_radiation": 21.94,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-16",
+      "actual_radiation": 23.38,
+      "predicted_radiation": 23.24,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-17",
+      "actual_radiation": 23.26,
+      "predicted_radiation": 23.07,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-18",
+      "actual_radiation": 23.11,
+      "predicted_radiation": 23.41,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-19",
+      "actual_radiation": 23.3,
+      "predicted_radiation": 23.42,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-20",
+      "actual_radiation": 22.13,
+      "predicted_radiation": 23.17,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-21",
+      "actual_radiation": 23.44,
+      "predicted_radiation": 23.0,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-22",
+      "actual_radiation": 23.74,
+      "predicted_radiation": 23.65,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-23",
+      "actual_radiation": 24.21,
+      "predicted_radiation": 24.04,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-24",
+      "actual_radiation": 24.55,
+      "predicted_radiation": 24.39,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-25",
+      "actual_radiation": 22.72,
+      "predicted_radiation": 24.13,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-26",
+      "actual_radiation": 23.85,
+      "predicted_radiation": 23.52,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-27",
+      "actual_radiation": 25.07,
+      "predicted_radiation": 24.11,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-28",
+      "actual_radiation": 25.31,
+      "predicted_radiation": 23.89,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-29",
+      "actual_radiation": 22.74,
+      "predicted_radiation": 24.33,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-03-30",
+      "actual_radiation": 25.41,
+      "predicted_radiation": 24.21,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-03-31",
+      "actual_radiation": 24.88,
+      "predicted_radiation": 25.4,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-01",
+      "actual_radiation": 24.92,
+      "predicted_radiation": 24.95,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-02",
+      "actual_radiation": 25.07,
+      "predicted_radiation": 25.12,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-03",
+      "actual_radiation": 25.06,
+      "predicted_radiation": 25.11,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-04",
+      "actual_radiation": 24.9,
+      "predicted_radiation": 25.27,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-05",
+      "actual_radiation": 25.02,
+      "predicted_radiation": 25.15,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-06",
+      "actual_radiation": 25.42,
+      "predicted_radiation": 25.26,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-07",
+      "actual_radiation": 25.02,
+      "predicted_radiation": 25.53,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-08",
+      "actual_radiation": 24.92,
+      "predicted_radiation": 24.59,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-09",
+      "actual_radiation": 24.63,
+      "predicted_radiation": 24.2,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-10",
+      "actual_radiation": 24.36,
+      "predicted_radiation": 24.26,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-11",
+      "actual_radiation": 24.93,
+      "predicted_radiation": 24.84,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-12",
+      "actual_radiation": 25.52,
+      "predicted_radiation": 25.37,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-13",
+      "actual_radiation": 25.34,
+      "predicted_radiation": 25.82,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-14",
+      "actual_radiation": 25.23,
+      "predicted_radiation": 25.64,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-15",
+      "actual_radiation": 25.2,
+      "predicted_radiation": 25.47,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-16",
+      "actual_radiation": 25.37,
+      "predicted_radiation": 25.56,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-17",
+      "actual_radiation": 25.6,
+      "predicted_radiation": 25.69,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-18",
+      "actual_radiation": 25.73,
+      "predicted_radiation": 25.87,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-19",
+      "actual_radiation": 25.85,
+      "predicted_radiation": 26.0,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-20",
+      "actual_radiation": 26.61,
+      "predicted_radiation": 25.98,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-21",
+      "actual_radiation": 26.6,
+      "predicted_radiation": 26.64,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-22",
+      "actual_radiation": 26.3,
+      "predicted_radiation": 26.6,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-23",
+      "actual_radiation": 26.43,
+      "predicted_radiation": 26.5,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-24",
+      "actual_radiation": 26.02,
+      "predicted_radiation": 26.62,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-25",
+      "actual_radiation": 25.98,
+      "predicted_radiation": 26.36,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-26",
+      "actual_radiation": 26.27,
+      "predicted_radiation": 26.17,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-27",
+      "actual_radiation": 26.14,
+      "predicted_radiation": 26.33,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-28",
+      "actual_radiation": 26.16,
+      "predicted_radiation": 26.24,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-29",
+      "actual_radiation": 26.14,
+      "predicted_radiation": 25.22,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-04-30",
+      "actual_radiation": 26.14,
+      "predicted_radiation": 24.98,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-05-01",
+      "actual_radiation": 25.86,
+      "predicted_radiation": 26.45,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-05-02",
+      "actual_radiation": 25.62,
+      "predicted_radiation": 25.19,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-05-03",
+      "actual_radiation": 25.62,
+      "predicted_radiation": 25.9,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-05-04",
+      "actual_radiation": 25.29,
+      "predicted_radiation": 25.58,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-05-05",
+      "actual_radiation": 25.57,
+      "predicted_radiation": 25.44,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-05-06",
+      "actual_radiation": 25.2,
+      "predicted_radiation": 25.81,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-05-07",
+      "actual_radiation": 24.45,
+      "predicted_radiation": 25.21,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-05-08",
+      "actual_radiation": 25.14,
+      "predicted_radiation": 24.88,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-05-09",
+      "actual_radiation": 25.04,
+      "predicted_radiation": 25.34,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-05-10",
+      "actual_radiation": 25.51,
+      "predicted_radiation": 25.27,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-05-11",
+      "actual_radiation": 25.43,
+      "predicted_radiation": 24.96,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-05-12",
+      "actual_radiation": 18.73,
+      "predicted_radiation": 22.73,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-05-13",
+      "actual_radiation": 23.93,
+      "predicted_radiation": 24.9,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-05-14",
+      "actual_radiation": 25.83,
+      "predicted_radiation": 26.21,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-05-15",
+      "actual_radiation": 26.01,
+      "predicted_radiation": 26.13,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-05-16",
+      "actual_radiation": 25.77,
+      "predicted_radiation": 25.97,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-05-17",
+      "actual_radiation": 25.2,
+      "predicted_radiation": 24.77,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-05-18",
+      "actual_radiation": 25.72,
+      "predicted_radiation": 25.28,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-05-19",
+      "actual_radiation": 25.01,
+      "predicted_radiation": 24.98,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-05-20",
+      "actual_radiation": 24.5,
+      "predicted_radiation": 24.29,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-05-21",
+      "actual_radiation": 24.69,
+      "predicted_radiation": 24.21,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-05-22",
+      "actual_radiation": 25.02,
+      "predicted_radiation": 23.61,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-05-23",
+      "actual_radiation": 25.74,
+      "predicted_radiation": 24.66,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-05-24",
+      "actual_radiation": 24.97,
+      "predicted_radiation": 25.1,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-05-25",
+      "actual_radiation": 25.36,
+      "predicted_radiation": 24.62,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-05-26",
+      "actual_radiation": 25.43,
+      "predicted_radiation": 24.92,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-05-27",
+      "actual_radiation": 25.69,
+      "predicted_radiation": 24.77,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-05-28",
+      "actual_radiation": 24.14,
+      "predicted_radiation": 25.21,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-05-29",
+      "actual_radiation": 26.25,
+      "predicted_radiation": 26.09,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-05-30",
+      "actual_radiation": 26.81,
+      "predicted_radiation": 26.51,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-05-31",
+      "actual_radiation": 26.56,
+      "predicted_radiation": 26.92,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-06-01",
+      "actual_radiation": 26.78,
+      "predicted_radiation": 24.88,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-06-02",
+      "actual_radiation": 26.4,
+      "predicted_radiation": 24.81,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-06-03",
+      "actual_radiation": 25.48,
+      "predicted_radiation": 25.16,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-06-04",
+      "actual_radiation": 22.82,
+      "predicted_radiation": 23.16,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-06-05",
+      "actual_radiation": 23.86,
+      "predicted_radiation": 24.39,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-06-06",
+      "actual_radiation": 23.2,
+      "predicted_radiation": 24.39,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-06-07",
+      "actual_radiation": 25.6,
+      "predicted_radiation": 24.47,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-06-08",
+      "actual_radiation": 25.5,
+      "predicted_radiation": 25.17,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-06-09",
+      "actual_radiation": 25.23,
+      "predicted_radiation": 24.92,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-06-10",
+      "actual_radiation": 23.82,
+      "predicted_radiation": 24.36,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-06-11",
+      "actual_radiation": 20.5,
+      "predicted_radiation": 23.4,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-06-12",
+      "actual_radiation": 24.3,
+      "predicted_radiation": 22.44,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-06-13",
+      "actual_radiation": 25.54,
+      "predicted_radiation": 23.68,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-06-14",
+      "actual_radiation": 25.2,
+      "predicted_radiation": 24.93,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-06-15",
+      "actual_radiation": 24.91,
+      "predicted_radiation": 24.76,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-06-16",
+      "actual_radiation": 21.8,
+      "predicted_radiation": 21.88,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-06-17",
+      "actual_radiation": 21.0,
+      "predicted_radiation": 22.63,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-06-18",
+      "actual_radiation": 23.89,
+      "predicted_radiation": 20.87,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-06-19",
+      "actual_radiation": 17.66,
+      "predicted_radiation": 20.64,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-06-20",
+      "actual_radiation": 15.55,
+      "predicted_radiation": 18.22,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-06-21",
+      "actual_radiation": 16.61,
+      "predicted_radiation": 17.07,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-06-22",
+      "actual_radiation": 13.75,
+      "predicted_radiation": 13.53,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-06-23",
+      "actual_radiation": 18.6,
+      "predicted_radiation": 19.33,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-06-24",
+      "actual_radiation": 21.26,
+      "predicted_radiation": 20.32,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-06-25",
+      "actual_radiation": 18.54,
+      "predicted_radiation": 21.23,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-06-26",
+      "actual_radiation": 20.03,
+      "predicted_radiation": 21.03,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-06-27",
+      "actual_radiation": 11.74,
+      "predicted_radiation": 12.81,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-06-28",
+      "actual_radiation": 12.97,
+      "predicted_radiation": 10.64,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-06-29",
+      "actual_radiation": 21.62,
+      "predicted_radiation": 19.51,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-06-30",
+      "actual_radiation": 19.61,
+      "predicted_radiation": 19.09,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-01",
+      "actual_radiation": 20.85,
+      "predicted_radiation": 19.74,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-02",
+      "actual_radiation": 20.36,
+      "predicted_radiation": 18.95,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-03",
+      "actual_radiation": 14.05,
+      "predicted_radiation": 14.06,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-04",
+      "actual_radiation": 17.12,
+      "predicted_radiation": 13.94,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-05",
+      "actual_radiation": 21.88,
+      "predicted_radiation": 19.66,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-06",
+      "actual_radiation": 18.78,
+      "predicted_radiation": 20.37,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-07",
+      "actual_radiation": 18.05,
+      "predicted_radiation": 20.69,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-08",
+      "actual_radiation": 22.24,
+      "predicted_radiation": 20.88,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-09",
+      "actual_radiation": 21.97,
+      "predicted_radiation": 21.7,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-10",
+      "actual_radiation": 18.58,
+      "predicted_radiation": 19.36,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-11",
+      "actual_radiation": 20.79,
+      "predicted_radiation": 14.86,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-12",
+      "actual_radiation": 16.92,
+      "predicted_radiation": 21.61,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-13",
+      "actual_radiation": 15.26,
+      "predicted_radiation": 19.33,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-14",
+      "actual_radiation": 16.21,
+      "predicted_radiation": 19.54,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-15",
+      "actual_radiation": 18.16,
+      "predicted_radiation": 20.24,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-16",
+      "actual_radiation": 18.02,
+      "predicted_radiation": 20.16,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-17",
+      "actual_radiation": 19.31,
+      "predicted_radiation": 18.31,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-18",
+      "actual_radiation": 22.67,
+      "predicted_radiation": 20.26,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-07-19",
+      "actual_radiation": 19.66,
+      "predicted_radiation": 19.16,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-20",
+      "actual_radiation": 11.06,
+      "predicted_radiation": 18.48,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-21",
+      "actual_radiation": 18.94,
+      "predicted_radiation": 18.13,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-22",
+      "actual_radiation": 20.76,
+      "predicted_radiation": 19.5,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-23",
+      "actual_radiation": 12.24,
+      "predicted_radiation": 18.24,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-24",
+      "actual_radiation": 19.05,
+      "predicted_radiation": 19.16,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-25",
+      "actual_radiation": 18.71,
+      "predicted_radiation": 21.35,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-26",
+      "actual_radiation": 18.09,
+      "predicted_radiation": 18.9,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-27",
+      "actual_radiation": 16.02,
+      "predicted_radiation": 16.93,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-28",
+      "actual_radiation": 15.89,
+      "predicted_radiation": 14.1,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-29",
+      "actual_radiation": 16.93,
+      "predicted_radiation": 14.13,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-30",
+      "actual_radiation": 15.54,
+      "predicted_radiation": 17.05,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-07-31",
+      "actual_radiation": 20.5,
+      "predicted_radiation": 19.09,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-01",
+      "actual_radiation": 20.51,
+      "predicted_radiation": 19.45,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-02",
+      "actual_radiation": 12.01,
+      "predicted_radiation": 18.66,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-03",
+      "actual_radiation": 14.41,
+      "predicted_radiation": 19.67,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-04",
+      "actual_radiation": 19.8,
+      "predicted_radiation": 19.03,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-05",
+      "actual_radiation": 15.58,
+      "predicted_radiation": 12.37,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-06",
+      "actual_radiation": 18.59,
+      "predicted_radiation": 18.28,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-07",
+      "actual_radiation": 18.36,
+      "predicted_radiation": 19.37,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-08",
+      "actual_radiation": 19.82,
+      "predicted_radiation": 19.34,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-09",
+      "actual_radiation": 17.41,
+      "predicted_radiation": 17.13,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-10",
+      "actual_radiation": 16.71,
+      "predicted_radiation": 18.19,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-11",
+      "actual_radiation": 13.65,
+      "predicted_radiation": 17.61,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-12",
+      "actual_radiation": 15.39,
+      "predicted_radiation": 16.26,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-13",
+      "actual_radiation": 15.15,
+      "predicted_radiation": 13.47,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-14",
+      "actual_radiation": 17.77,
+      "predicted_radiation": 16.62,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-15",
+      "actual_radiation": 19.47,
+      "predicted_radiation": 18.55,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-16",
+      "actual_radiation": 19.08,
+      "predicted_radiation": 20.78,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-17",
+      "actual_radiation": 19.69,
+      "predicted_radiation": 19.95,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-18",
+      "actual_radiation": 19.83,
+      "predicted_radiation": 17.13,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-19",
+      "actual_radiation": 12.79,
+      "predicted_radiation": 10.93,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-20",
+      "actual_radiation": 13.41,
+      "predicted_radiation": 11.05,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-21",
+      "actual_radiation": 14.17,
+      "predicted_radiation": 13.29,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-22",
+      "actual_radiation": 11.21,
+      "predicted_radiation": 16.6,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-23",
+      "actual_radiation": 15.82,
+      "predicted_radiation": 17.8,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-24",
+      "actual_radiation": 19.05,
+      "predicted_radiation": 17.0,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-25",
+      "actual_radiation": 17.67,
+      "predicted_radiation": 18.62,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-26",
+      "actual_radiation": 19.49,
+      "predicted_radiation": 19.42,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-27",
+      "actual_radiation": 20.08,
+      "predicted_radiation": 18.4,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-28",
+      "actual_radiation": 22.71,
+      "predicted_radiation": 18.51,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-08-29",
+      "actual_radiation": 19.03,
+      "predicted_radiation": 18.98,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-08-30",
+      "actual_radiation": 20.79,
+      "predicted_radiation": 19.51,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-08-31",
+      "actual_radiation": 19.94,
+      "predicted_radiation": 20.62,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-09-01",
+      "actual_radiation": 18.59,
+      "predicted_radiation": 18.31,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-09-02",
+      "actual_radiation": 16.93,
+      "predicted_radiation": 19.04,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-09-03",
+      "actual_radiation": 21.32,
+      "predicted_radiation": 21.07,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-09-04",
+      "actual_radiation": 22.55,
+      "predicted_radiation": 21.03,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-09-05",
+      "actual_radiation": 22.39,
+      "predicted_radiation": 22.39,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-09-06",
+      "actual_radiation": 22.07,
+      "predicted_radiation": 21.65,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-09-07",
+      "actual_radiation": 18.96,
+      "predicted_radiation": 20.39,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-09-08",
+      "actual_radiation": 8.25,
+      "predicted_radiation": 12.23,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-09-09",
+      "actual_radiation": 5.43,
+      "predicted_radiation": 9.37,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-09-10",
+      "actual_radiation": 13.95,
+      "predicted_radiation": 13.24,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-09-11",
+      "actual_radiation": 9.01,
+      "predicted_radiation": 16.95,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-09-12",
+      "actual_radiation": 20.03,
+      "predicted_radiation": 20.27,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-09-13",
+      "actual_radiation": 20.0,
+      "predicted_radiation": 20.53,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-09-14",
+      "actual_radiation": 17.94,
+      "predicted_radiation": 18.25,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-09-15",
+      "actual_radiation": 11.05,
+      "predicted_radiation": 16.27,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-09-16",
+      "actual_radiation": 12.64,
+      "predicted_radiation": 14.89,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-09-17",
+      "actual_radiation": 15.78,
+      "predicted_radiation": 17.75,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-09-18",
+      "actual_radiation": 19.42,
+      "predicted_radiation": 16.37,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-09-19",
+      "actual_radiation": 17.42,
+      "predicted_radiation": 17.34,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-09-20",
+      "actual_radiation": 15.58,
+      "predicted_radiation": 16.49,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-09-21",
+      "actual_radiation": 18.48,
+      "predicted_radiation": 18.33,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-09-22",
+      "actual_radiation": 14.87,
+      "predicted_radiation": 16.8,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-09-23",
+      "actual_radiation": 13.37,
+      "predicted_radiation": 15.37,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-09-24",
+      "actual_radiation": 11.11,
+      "predicted_radiation": 14.99,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-09-25",
+      "actual_radiation": 13.71,
+      "predicted_radiation": 17.36,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-09-26",
+      "actual_radiation": 20.43,
+      "predicted_radiation": 19.23,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-09-27",
+      "actual_radiation": 21.47,
+      "predicted_radiation": 21.38,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-09-28",
+      "actual_radiation": 20.8,
+      "predicted_radiation": 19.45,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-09-29",
+      "actual_radiation": 20.26,
+      "predicted_radiation": 18.06,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-09-30",
+      "actual_radiation": 18.41,
+      "predicted_radiation": 18.5,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-10-01",
+      "actual_radiation": 19.45,
+      "predicted_radiation": 19.3,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-10-02",
+      "actual_radiation": 19.72,
+      "predicted_radiation": 19.3,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-10-03",
+      "actual_radiation": 11.26,
+      "predicted_radiation": 15.59,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-10-04",
+      "actual_radiation": 18.49,
+      "predicted_radiation": 12.92,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-10-05",
+      "actual_radiation": 18.68,
+      "predicted_radiation": 16.71,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-10-06",
+      "actual_radiation": 20.07,
+      "predicted_radiation": 19.8,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-10-07",
+      "actual_radiation": 21.11,
+      "predicted_radiation": 19.57,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-08",
+      "actual_radiation": 19.54,
+      "predicted_radiation": 20.26,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-10-09",
+      "actual_radiation": 19.98,
+      "predicted_radiation": 19.81,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-10",
+      "actual_radiation": 19.33,
+      "predicted_radiation": 19.24,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-10-11",
+      "actual_radiation": 18.86,
+      "predicted_radiation": 18.49,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-10-12",
+      "actual_radiation": 20.35,
+      "predicted_radiation": 19.54,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-13",
+      "actual_radiation": 20.11,
+      "predicted_radiation": 20.31,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-14",
+      "actual_radiation": 20.15,
+      "predicted_radiation": 20.0,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-15",
+      "actual_radiation": 20.28,
+      "predicted_radiation": 20.11,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-16",
+      "actual_radiation": 20.3,
+      "predicted_radiation": 20.17,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-17",
+      "actual_radiation": 20.37,
+      "predicted_radiation": 20.19,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-18",
+      "actual_radiation": 20.22,
+      "predicted_radiation": 20.28,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-19",
+      "actual_radiation": 19.99,
+      "predicted_radiation": 20.09,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-20",
+      "actual_radiation": 19.85,
+      "predicted_radiation": 19.83,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-21",
+      "actual_radiation": 19.33,
+      "predicted_radiation": 19.69,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-22",
+      "actual_radiation": 19.47,
+      "predicted_radiation": 19.27,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-23",
+      "actual_radiation": 19.56,
+      "predicted_radiation": 19.35,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-24",
+      "actual_radiation": 19.46,
+      "predicted_radiation": 19.49,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-25",
+      "actual_radiation": 19.36,
+      "predicted_radiation": 19.32,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-26",
+      "actual_radiation": 19.19,
+      "predicted_radiation": 19.06,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-27",
+      "actual_radiation": 19.22,
+      "predicted_radiation": 18.45,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-28",
+      "actual_radiation": 18.68,
+      "predicted_radiation": 18.08,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-29",
+      "actual_radiation": 18.72,
+      "predicted_radiation": 18.64,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-30",
+      "actual_radiation": 17.96,
+      "predicted_radiation": 17.93,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-10-31",
+      "actual_radiation": 18.44,
+      "predicted_radiation": 17.51,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-01",
+      "actual_radiation": 18.48,
+      "predicted_radiation": 18.2,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-02",
+      "actual_radiation": 18.35,
+      "predicted_radiation": 18.09,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-03",
+      "actual_radiation": 17.92,
+      "predicted_radiation": 18.18,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-04",
+      "actual_radiation": 18.59,
+      "predicted_radiation": 17.79,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-05",
+      "actual_radiation": 18.6,
+      "predicted_radiation": 18.25,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-06",
+      "actual_radiation": 18.44,
+      "predicted_radiation": 18.45,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-07",
+      "actual_radiation": 18.12,
+      "predicted_radiation": 18.31,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-08",
+      "actual_radiation": 17.69,
+      "predicted_radiation": 18.03,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-09",
+      "actual_radiation": 17.13,
+      "predicted_radiation": 17.59,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-10",
+      "actual_radiation": 16.9,
+      "predicted_radiation": 17.14,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-11",
+      "actual_radiation": 16.9,
+      "predicted_radiation": 16.58,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-12",
+      "actual_radiation": 16.88,
+      "predicted_radiation": 16.98,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-13",
+      "actual_radiation": 16.95,
+      "predicted_radiation": 16.83,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-14",
+      "actual_radiation": 16.94,
+      "predicted_radiation": 16.92,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-15",
+      "actual_radiation": 16.99,
+      "predicted_radiation": 16.83,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-16",
+      "actual_radiation": 16.94,
+      "predicted_radiation": 16.92,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-17",
+      "actual_radiation": 16.92,
+      "predicted_radiation": 16.86,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-18",
+      "actual_radiation": 16.55,
+      "predicted_radiation": 16.83,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-19",
+      "actual_radiation": 16.36,
+      "predicted_radiation": 16.53,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-20",
+      "actual_radiation": 16.29,
+      "predicted_radiation": 16.32,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-21",
+      "actual_radiation": 16.26,
+      "predicted_radiation": 16.23,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-22",
+      "actual_radiation": 16.17,
+      "predicted_radiation": 16.08,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-23",
+      "actual_radiation": 16.13,
+      "predicted_radiation": 16.18,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-24",
+      "actual_radiation": 16.27,
+      "predicted_radiation": 16.11,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-25",
+      "actual_radiation": 16.17,
+      "predicted_radiation": 16.17,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-26",
+      "actual_radiation": 15.92,
+      "predicted_radiation": 16.01,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-27",
+      "actual_radiation": 15.97,
+      "predicted_radiation": 15.88,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-28",
+      "actual_radiation": 15.87,
+      "predicted_radiation": 15.94,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-29",
+      "actual_radiation": 15.89,
+      "predicted_radiation": 15.81,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-11-30",
+      "actual_radiation": 15.49,
+      "predicted_radiation": 15.85,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-12-01",
+      "actual_radiation": 15.75,
+      "predicted_radiation": 15.46,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-12-02",
+      "actual_radiation": 15.69,
+      "predicted_radiation": 15.74,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-12-03",
+      "actual_radiation": 15.76,
+      "predicted_radiation": 15.1,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-12-04",
+      "actual_radiation": 15.42,
+      "predicted_radiation": 15.7,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-12-05",
+      "actual_radiation": 15.45,
+      "predicted_radiation": 15.23,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-12-06",
+      "actual_radiation": 12.41,
+      "predicted_radiation": 14.85,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-12-07",
+      "actual_radiation": 15.01,
+      "predicted_radiation": 14.57,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-12-08",
+      "actual_radiation": 15.45,
+      "predicted_radiation": 15.25,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-12-09",
+      "actual_radiation": 15.45,
+      "predicted_radiation": 15.49,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-12-10",
+      "actual_radiation": 15.4,
+      "predicted_radiation": 15.42,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-12-11",
+      "actual_radiation": 14.81,
+      "predicted_radiation": 15.37,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-12-12",
+      "actual_radiation": 13.55,
+      "predicted_radiation": 14.59,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-12-13",
+      "actual_radiation": 14.66,
+      "predicted_radiation": 14.33,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-12-14",
+      "actual_radiation": 14.25,
+      "predicted_radiation": 14.64,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-12-15",
+      "actual_radiation": 14.81,
+      "predicted_radiation": 14.21,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-12-16",
+      "actual_radiation": 14.95,
+      "predicted_radiation": 15.06,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-12-17",
+      "actual_radiation": 14.96,
+      "predicted_radiation": 14.81,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-12-18",
+      "actual_radiation": 14.23,
+      "predicted_radiation": 14.37,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-12-19",
+      "actual_radiation": 12.19,
+      "predicted_radiation": 14.4,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-12-20",
+      "actual_radiation": 12.68,
+      "predicted_radiation": 12.05,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-12-21",
+      "actual_radiation": 12.61,
+      "predicted_radiation": 12.75,
+      "actual_class": "Poor"
+    },
+    {
+      "date": "2025-12-22",
+      "actual_radiation": 14.57,
+      "predicted_radiation": 14.36,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-12-23",
+      "actual_radiation": 14.89,
+      "predicted_radiation": 14.59,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-12-24",
+      "actual_radiation": 15.18,
+      "predicted_radiation": 14.87,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-12-25",
+      "actual_radiation": 13.91,
+      "predicted_radiation": 13.66,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-12-26",
+      "actual_radiation": 14.72,
+      "predicted_radiation": 14.65,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-12-27",
+      "actual_radiation": 14.81,
+      "predicted_radiation": 14.93,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-12-28",
+      "actual_radiation": 14.43,
+      "predicted_radiation": 14.77,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-12-29",
+      "actual_radiation": 14.82,
+      "predicted_radiation": 14.79,
+      "actual_class": "Good"
+    },
+    {
+      "date": "2025-12-30",
+      "actual_radiation": 13.83,
+      "predicted_radiation": 14.08,
+      "actual_class": "OK"
+    },
+    {
+      "date": "2025-12-31",
+      "actual_radiation": 14.62,
+      "predicted_radiation": 13.12,
+      "actual_class": "OK"
+    }
+  ]
+}

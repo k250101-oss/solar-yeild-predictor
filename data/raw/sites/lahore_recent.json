@@ -1,0 +1,76 @@
+{
+  "latitude": 31.528997,
+  "longitude": 74.38995,
+  "generationtime_ms": 0.0896453857421875,
+  "utc_offset_seconds": 18000,
+  "timezone": "Asia/Karachi",
+  "timezone_abbreviation": "GMT+5",
+  "elevation": 220.0,
+  "daily_units": {
+    "time": "iso8601",
+    "shortwave_radiation_sum": "MJ/m\u00b2",
+    "cloud_cover_mean": "%",
+    "temperature_2m_mean": "\u00b0C",
+    "temperature_2m_max": "\u00b0C",
+    "relative_humidity_2m_mean": "%",
+    "precipitation_sum": "mm"
+  },
+  "daily": {
+    "time": [
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-05",
+      "2026-12-06",
+      "2026-12-07"
+    ],
+    "shortwave_radiation_sum": [
+      8.24,
+      7.49,
+      5.29,
+      3.13,
+      10.18,
+      10.07
+    ],
+    "cloud_cover_mean": [
+      99,
+      72,
+      92,
+      96,
+      20,
+      36
+    ],
+    "temperature_2m_mean": [
+      16.8,
+      16.2,
+      15.0,
+      15.4,
+      15.1,
+      14.4
+    ],
+    "temperature_2m_max": [
+      21.1,
+      20.4,
+      17.8,
+      17.5,
+      19.9,
+      19.6
+    ],
+    "relative_humidity_2m_mean": [
+      76,
+      79,
+      88,
+      90,
+      80,
+      75
+    ],
+    "precipitation_sum": [
+      0.0,
+      0.0,
+      1.2,
+      3.4,
+      0.0,
+      0.0
+    ]
+  }
+}

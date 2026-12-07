@@ -1,0 +1,91 @@
+{
+  "project": {
+    "name": "Solar Panel Yield Estimator",
+    "authors": [
+      "25k-0101 Adeel Sabar",
+      "25K-0019 Syed Yahya Raza",
+      "25k-0033 Huzaifa Iftikhar"
+    ],
+    "course": "Programming For AI (BAI - 3C)"
+  },
+  "location": {
+    "city": "Karachi",
+    "latitude": 24.8607,
+    "longitude": 67.0011,
+    "timezone": "Asia/Karachi"
+  },
+  "sites": [
+    {
+      "city": "Karachi",
+      "latitude": 24.8607,
+      "longitude": 67.0011,
+      "elevation_m": 8.0,
+      "optimal_tilt_deg": 25.0,
+      "climate_zone": "Coastal Arid",
+      "timezone": "Asia/Karachi",
+      "held_out": false
+    },
+    {
+      "city": "Lahore",
+      "latitude": 31.5204,
+      "longitude": 74.3587,
+      "elevation_m": 217.0,
+      "optimal_tilt_deg": 31.0,
+      "climate_zone": "Semi-Arid Plains",
+      "timezone": "Asia/Karachi",
+      "held_out": false
+    },
+    {
+      "city": "Islamabad",
+      "latitude": 33.6844,
+      "longitude": 73.0479,
+      "elevation_m": 507.0,
+      "optimal_tilt_deg": 33.0,
+      "climate_zone": "Subtropical Foothills",
+      "timezone": "Asia/Karachi",
+      "held_out": false
+    },
+    {
+      "city": "Quetta",
+      "latitude": 30.1798,
+      "longitude": 66.975,
+      "elevation_m": 1680.0,
+      "optimal_tilt_deg": 30.0,
+      "climate_zone": "Highland Arid",
+      "timezone": "Asia/Karachi",
+      "held_out": false
+    },
+    {
+      "city": "Multan",
+      "latitude": 30.1575,
+      "longitude": 71.5249,
+      "elevation_m": 122.0,
+      "optimal_tilt_deg": 30.0,
+      "climate_zone": "Hot Desert Plains",
+      "timezone": "Asia/Karachi",
+      "held_out": true
+    }
+  ],
+  "data": {
+    "start_date": "2021-01-01",
+    "end_date": "2025-12-31",
+    "test_year": 2025,
+    "raw_cache_path": "data/raw/historical_weather.json",
+    "recent_cache_path": "data/raw/recent_weather.json",
+    "raw_sites_dir": "data/raw/sites",
+    "clean_csv_path": "data/processed/weather_clean.csv",
+    "multisite_csv_path": "data/processed/multisite_weather_clean.csv"
+  },
+  "solar_system": {
+    "panel_kw": 5.0,
+    "performance_ratio": 0.78,
+    "system_cost": 750000.0,
+    "electricity_price": 45.0,
+    "currency": "PKR"
+  },
+  "model": {
+    "artifacts_path": "models/artifacts.joblib",
+    "metrics_path": "models/metrics.json",
+    "random_state": 42
+  }
+}

@@ -1,0 +1,2205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Solar Yield</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sky-top: #2c2752;
+      --sky-mid: #a2527a;
+      --sky-bot: #f0a05a;
+      --sun-opacity: 0.72;
+      --sun-blur: 24px;
+      --sun-scale: 1;
+      --haze-opacity: 0.27;
+      --dusk-dim: 0;
+      --sun-px: 0px;
+      --sun-py: 0px;
+      --ink: #f8fafc;
+      --ink-soft: rgba(248, 250, 252, 0.78);
+      --ink-muted: rgba(248, 250, 252, 0.58);
+      --glass: rgba(15, 18, 32, 0.44);
+      --glass-strong: rgba(13, 16, 30, 0.78);
+      --hairline: rgba(255, 255, 255, 0.16);
+      --font: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: #141628;
+    }
+
+    body {
+      font-family: var(--font);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    :focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 3px;
+    }
+
+    .sky-stage {
+      position: fixed;
+      inset: 0;
+      z-index: -5;
+      background: linear-gradient(142deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-bot) 100%);
+      transition: background 0.5s ease;
+    }
+
+    .sun-orb {
+      position: fixed;
+      top: 14vh;
+      right: 12vw;
+      width: clamp(200px, 28vw, 380px);
+      height: clamp(200px, 28vw, 380px);
+      border-radius: 50%;
+      z-index: -4;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(255, 249, 224, 0.96) 0%, rgba(255, 215, 130, 0.58) 38%, rgba(255, 178, 92, 0.14) 68%, transparent 100%);
+      opacity: var(--sun-opacity);
+      filter: blur(var(--sun-blur));
+      transform: translate3d(var(--sun-px), var(--sun-py), 0) scale(var(--sun-scale));
+      will-change: transform, opacity, filter;
+      animation: sunRise 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes sunRise {
+      from {
+        transform: translate3d(var(--sun-px), 44vh, 0) scale(0.84);
+        opacity: 0;
+      }
+      to {
+        transform: translate3d(var(--sun-px), var(--sun-py), 0) scale(var(--sun-scale));
+        opacity: var(--sun-opacity);
+      }
+    }
+
+    .haze-band {
+      position: fixed;
+      left: -20vw;
+      right: -20vw;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: -3;
+      opacity: var(--haze-opacity);
+      filter: blur(54px);
+      will-change: transform, opacity;
+      transition: opacity 0.45s ease;
+    }
+
+    .haze-1 {
+      top: 22vh;
+      height: 28vh;
+      background: radial-gradient(ellipse at center, rgba(255, 222, 198, 0.52) 0%, transparent 72%);
+      animation: hazeDriftA 26s ease-in-out infinite alternate;
+    }
+
+    .haze-2 {
+      top: 48vh;
+      height: 32vh;
+      background: radial-gradient(ellipse at center, rgba(212, 168, 200, 0.42) 0%, transparent 74%);
+      animation: hazeDriftB 32s ease-in-out infinite alternate;
+    }
+
+    .haze-3 {
+      bottom: -8vh;
+      height: 36vh;
+      background: radial-gradient(ellipse at center, rgba(240, 172, 128, 0.36) 0%, transparent 75%);
+      animation: hazeDriftA 38s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes hazeDriftA {
+      from { transform: translate3d(-4vw, 0, 0); }
+      to { transform: translate3d(5vw, -2vh, 0); }
+    }
+
+    @keyframes hazeDriftB {
+      from { transform: translate3d(5vw, 0, 0); }
+      to { transform: translate3d(-5vw, 2vh, 0); }
+    }
+
+    #dustCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .scrim-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(10, 12, 24, 0.64) 0%, rgba(10, 12, 24, 0.34) 48%, rgba(10, 12, 24, 0.14) 100%),
+        linear-gradient(0deg, rgba(8, 10, 22, 0.72) 0%, rgba(8, 10, 22, 0.18) 52%, rgba(8, 10, 22, 0.16) 100%);
+    }
+
+    .dusk-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(12, 14, 30, 0.88) 0%, rgba(16, 14, 34, 0.94) 100%);
+      opacity: var(--dusk-dim);
+      will-change: opacity;
+    }
+
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0.2;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      padding: calc(14px + env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 14px max(24px, env(safe-area-inset-left));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(12, 14, 28, 0.28);
+    }
+
+    .brand {
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 400;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.2s ease, background 0.2s ease, transform 0.14s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .nav-btn:active,
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pill-btn {
+      border: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 9px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.14s ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    .scene-section {
+      min-height: 100svh;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 110px max(28px, env(safe-area-inset-right)) 72px max(28px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero-section {
+      justify-content: flex-end;
+      padding-bottom: max(68px, 9vh);
+    }
+
+    .date-line {
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--ink-soft);
+      margin-bottom: 14px;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-headline {
+      font-size: clamp(2.6rem, 6.2vw, 5.75rem);
+      font-weight: 300;
+      line-height: 1.02;
+      letter-spacing: -0.035em;
+      max-width: 15ch;
+      margin-bottom: 28px;
+    }
+
+    .key-metric-row {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .key-number {
+      font-size: clamp(2.4rem, 4.6vw, 4rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .seasonal-note {
+      font-size: 17px;
+      font-weight: 300;
+      color: var(--ink-soft);
+    }
+
+    .advice-line {
+      font-size: 19px;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 30px;
+      max-width: 48ch;
+    }
+
+    .plain-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 38px;
+      margin-bottom: 34px;
+    }
+
+    .plain-fact {
+      font-size: 16px;
+      font-weight: 300;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .plain-fact strong {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .split-scene {
+      justify-content: center;
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      align-items: center;
+      gap: 48px;
+    }
+
+    .section-headline {
+      font-size: clamp(2.2rem, 4.8vw, 4.4rem);
+      font-weight: 300;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+
+    .section-lead {
+      font-size: 18px;
+      font-weight: 300;
+      color: var(--ink-soft);
+      max-width: 44ch;
+      margin-bottom: 28px;
+    }
+
+    .svg-chart {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .payback-path {
+      transition: stroke-dashoffset 1.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .prob-stacked {
+      width: 100%;
+      max-width: 460px;
+      margin-bottom: 12px;
+    }
+
+    .prob-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .prob-seg {
+      height: 100%;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .prob-seg.poor { background: #e07a5f; }
+    .prob-seg.ok { background: #f2cc8f; }
+    .prob-seg.good { background: #81b29a; }
+
+    .prob-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prob-legend strong {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .score-visual {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 28px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 188px;
+      height: 188px;
+    }
+
+    .ring-wrap svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.16);
+      stroke-width: 8;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 515.22;
+      stroke-dashoffset: 515.22;
+      transition: stroke-dashoffset 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-center strong {
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ring-center span {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .thin-bars {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .thin-bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--ink-soft);
+      margin-bottom: 7px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .thin-bar-head strong {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .thin-track {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .thin-fill {
+      height: 100%;
+      background: #ffffff;
+      border-radius: 999px;
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .adjust-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 48;
+      background: rgba(6, 8, 18, 0.48);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .adjust-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .adjust-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(440px, 100vw);
+      z-index: 50;
+      background: var(--glass-strong);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border-left: 1px solid var(--hairline);
+      padding: calc(24px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) 24px;
+      overflow-y: auto;
+      transform: translateX(100%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .adjust-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .drawer-title {
+      font-size: 20px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 3px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .seg-btn.active {
+      background: rgba(255, 255, 255, 0.2);
+      color: var(--ink);
+    }
+
+    .drawer-group {
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .drawer-group:last-child {
+      border-bottom: none;
+    }
+
+    .drawer-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .select-input,
+    .text-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 9px 12px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .select-input option {
+      background: #1a1d2e;
+      color: #f8fafc;
+    }
+
+    .slider-item {
+      margin-bottom: 14px;
+    }
+
+    .slider-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slider-meta strong {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+
+    .readonly-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .readonly-grid strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .coord-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .chip {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .chip.selected {
+      background: rgba(255, 255, 255, 0.24);
+      color: var(--ink);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .secondary-page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 104px max(28px, env(safe-area-inset-right)) 80px max(28px, env(safe-area-inset-left));
+    }
+
+    .secondary-header {
+      margin-bottom: 36px;
+    }
+
+    .secondary-title {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 300;
+      letter-spacing: -0.03em;
+      margin-bottom: 10px;
+    }
+
+    .secondary-sub {
+      font-size: 16px;
+      font-weight: 300;
+      color: var(--ink-soft);
+    }
+
+    .glass-band {
+      background: var(--glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 22px;
+      padding: 26px;
+      margin-bottom: 24px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .four-col {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .stat-open {
+      padding: 12px 0;
+    }
+
+    .stat-open span {
+      display: block;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .stat-open strong {
+      font-size: 22px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .data-table th {
+      text-align: left;
+      font-weight: 500;
+      color: var(--ink-muted);
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .data-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .data-table tr.highlight td {
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    .cm-grid {
+      display: grid;
+      grid-template-columns: 54px repeat(3, 1fr);
+      gap: 4px;
+      font-size: 12px;
+    }
+
+    .cm-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      padding: 6px 2px;
+    }
+
+    .cm-cell {
+      border-radius: 8px;
+      padding: 10px 4px;
+      text-align: center;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vision-imgs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+
+    .vision-imgs img {
+      width: 100%;
+      border-radius: 12px;
+      display: block;
+    }
+
+    .tile-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .tile-item {
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .tile-item img {
+      width: 100%;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .attn-table {
+      border-collapse: separate;
+      border-spacing: 3px;
+      font-size: 11px;
+    }
+
+    .attn-table th {
+      padding: 4px 6px;
+      color: var(--ink-soft);
+      font-weight: 500;
+    }
+
+    .attn-cell {
+      width: 42px;
+      height: 30px;
+      text-align: center;
+      border-radius: 6px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .footer {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 28px 48px;
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 900px) {
+      .split-scene,
+      .two-col,
+      .three-col,
+      .four-col,
+      .vision-imgs {
+        grid-template-columns: 1fr;
+      }
+      .tile-row {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .scene-section {
+        min-height: auto;
+        padding-top: 96px;
+        padding-bottom: 64px;
+      }
+      .hero-section {
+        min-height: 100svh;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-stage" aria-hidden="true"></div>
+  <div class="sun-orb" id="sunOrb" aria-hidden="true"></div>
+  <div class="haze-band haze-1" aria-hidden="true"></div>
+  <div class="haze-band haze-2" aria-hidden="true"></div>
+  <div class="haze-band haze-3" aria-hidden="true"></div>
+  <canvas id="dustCanvas" aria-hidden="true"></canvas>
+  <div class="scrim-layer" aria-hidden="true"></div>
+  <div class="dusk-layer" id="duskLayer" aria-hidden="true"></div>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">Solar Yield</div>
+    <nav class="top-actions" aria-label="Primary navigation">
+      <button class="nav-btn active" data-tab="forecast" type="button">Forecast</button>
+      <button class="nav-btn" data-tab="models" type="button">Models</button>
+      <button class="nav-btn" data-tab="explorer" type="button">Explorer</button>
+      <button class="nav-btn" data-tab="vision" type="button">Vision and attention</button>
+      <button class="pill-btn" id="openAdjustBtn" type="button" aria-haspopup="dialog" aria-controls="adjustDrawer">Adjust</button>
+    </nav>
+  </header>
+
+  <main id="tab-forecast" class="tab-view active">
+    <section class="scene-section hero-section" aria-label="Tomorrow's forecast">
+      <p class="date-line" id="heroDateLine">Karachi, Tuesday 8 December</p>
+      <h1 class="hero-headline" id="heroHeadline">Tomorrow brings a fair amount of sun.</h1>
+      <div class="key-metric-row">
+        <span class="key-number"><span id="heroMj">13.7</span> MJ/m²</span>
+        <span class="seasonal-note" id="heroSeasonal">brighter than 56% of December days</span>
+      </div>
+      <p class="advice-line" id="heroAdvice">Run heavy appliances near noon.</p>
+      <div class="plain-facts">
+        <span class="plain-fact"><strong id="factSunHours">3.81</strong> hours of full sun</span>
+        <span class="plain-fact"><strong id="factDailyKwh">14.2</strong> kWh from your panels</span>
+        <span class="plain-fact"><strong id="factSaved">PKR 638</strong> saved on your bill</span>
+      </div>
+      <div>
+        <button class="pill-btn" id="heroSimBtn" type="button">Simulate a different sky</button>
+      </div>
+    </section>
+
+    <section class="scene-section split-scene" id="paybackSection" aria-label="System payback">
+      <div>
+        <h2 class="section-headline" id="paybackHeadline">Pays for itself in 2.3 years</h2>
+        <p class="section-lead" id="paybackLead">
+          A 5 kW system saves PKR 329,490 a year at PKR 45/kWh, giving a 43.9% annual return.
+        </p>
+      </div>
+      <div>
+        <svg id="paybackChart" class="svg-chart" viewBox="0 0 560 260" aria-label="Ten year cumulative savings chart"></svg>
+      </div>
+    </section>
+
+    <section class="scene-section split-scene" id="scoreSection" aria-label="Solar day score">
+      <div>
+        <h2 class="section-headline" id="scoreHeadline">Scored 68 out of 100</h2>
+        <p class="section-lead" id="scoreLead">
+          Clear morning and midday air offset mild winter haze, giving balanced solar conditions.
+        </p>
+        <div class="prob-stacked">
+          <div class="prob-bar">
+            <div class="prob-seg poor" id="segPoor" style="width:4.4%"></div>
+            <div class="prob-seg ok" id="segOk" style="width:74%"></div>
+            <div class="prob-seg good" id="segGood" style="width:21.6%"></div>
+          </div>
+          <div class="prob-legend">
+            <span>Poor <strong id="probPoorTxt">4.4%</strong></span>
+            <span>OK <strong id="probOkTxt">74.0%</strong></span>
+            <span>Good <strong id="probGoodTxt">21.6%</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="score-visual">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 180 180" aria-hidden="true">
+            <circle class="ring-track" cx="90" cy="90" r="82"></circle>
+            <circle class="ring-progress" id="scoreRingPath" cx="90" cy="90" r="82"></circle>
+          </svg>
+          <div class="ring-center">
+            <strong id="scoreRingNum">68</strong>
+            <span>of 100</span>
+          </div>
+        </div>
+
+        <div class="thin-bars">
+          <div>
+            <div class="thin-bar-head"><span id="compRadLabel">Brightness for December</span><strong id="compRadVal">56</strong></div>
+            <div class="thin-track"><div class="thin-fill" id="compRadFill" style="width:56%"></div></div>
+          </div>
+          <div>
+            <div class="thin-bar-head"><span>Clear air</span><strong id="compCloudVal">72</strong></div>
+            <div class="thin-track"><div class="thin-fill" id="compCloudFill" style="width:72%"></div></div>
+          </div>
+          <div>
+            <div class="thin-bar-head"><span>Cool enough for panels</span><strong id="compThermalVal">100</strong></div>
+            <div class="thin-track"><div class="thin-fill" id="compThermalFill" style="width:100%"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section id="tab-models" class="tab-view secondary-page">
+    <div class="secondary-header">
+      <h1 class="secondary-title">Model accuracy and diagnostics</h1>
+      <p class="secondary-sub" id="modelSplitSub">Trained across four Pakistani cities (2021 to 2024) and evaluated on unseen 2025 plus unseen Multan.</p>
+    </div>
+
+    <div class="four-col" id="modelSummaryRow"></div>
+
+    <div class="two-col">
+      <div class="glass-band">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+          <h2 style="font-size:18px; font-weight:500;">Regression vs baselines</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <div class="segmented" style="margin:0; width:auto;" id="regSplitToggle">
+              <button class="seg-btn active" data-split="test" type="button">2025 holdout</button>
+              <button class="seg-btn" data-split="unseen" type="button">Unseen Multan</button>
+            </div>
+            <div class="segmented" style="margin:0; width:auto;" id="regTargetToggle">
+              <button class="seg-btn active" data-target="radiation" type="button">MJ/m²</button>
+              <button class="seg-btn" data-target="yield" type="button">kWh/kWp</button>
+            </div>
+          </div>
+        </div>
+        <div class="table-scroll"><table class="data-table" id="regTable"></table></div>
+        <svg id="regSeriesChart" class="svg-chart" viewBox="0 0 560 190" style="margin-top:16px;"></svg>
+      </div>
+
+      <div class="glass-band">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 style="font-size:18px; font-weight:500;">Calibrated classifiers</h2>
+          <span style="font-size:12px; color:var(--ink-muted);">TimeSeriesSplit CV</span>
+        </div>
+        <div class="chip-wrap" id="clsModelTabs"></div>
+        <div class="readonly-grid" id="clsSelectedMetrics" style="margin:12px 0;"></div>
+        <div class="two-col" style="margin-bottom:14px;">
+          <div>
+            <div style="font-size:12px; color:var(--ink-muted); margin-bottom:6px;">Confusion matrix</div>
+            <div id="confusionMatrixGrid" class="cm-grid"></div>
+          </div>
+          <div>
+            <div style="font-size:12px; color:var(--ink-muted); margin-bottom:6px;">Cross-validation tuning</div>
+            <div id="tuningBars" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+        </div>
+        <div class="table-scroll"><table class="data-table" id="clsCompareTable"></table></div>
+      </div>
+    </div>
+
+    <div class="glass-band">
+      <h2 style="font-size:18px; font-weight:500; margin-bottom:14px;">Residual errors by season, sky, and site</h2>
+      <div class="three-col" id="residualGrid"></div>
+    </div>
+
+    <div class="glass-band">
+      <h2 style="font-size:18px; font-weight:500; margin-bottom:14px;">Solar Day Score weight validation</h2>
+      <div class="two-col" style="margin-bottom:0;">
+        <div class="table-scroll"><table class="data-table" id="scoreValidationTable"></table></div>
+        <svg id="scoreScatterChart" class="svg-chart" viewBox="0 0 560 200"></svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-explorer" class="tab-view secondary-page">
+    <div class="secondary-header">
+      <h1 class="secondary-title" id="explorerTitle">Five-year weather archive for Karachi</h1>
+      <p class="secondary-sub">Cleaned daily meteorology fused from Open-Meteo and NASA POWER (2021 to 2025).</p>
+    </div>
+
+    <div class="four-col" id="explorerStatsStrip"></div>
+
+    <div class="two-col">
+      <div class="glass-band">
+        <h2 style="font-size:18px; font-weight:500; margin-bottom:14px;">Monthly solar average</h2>
+        <svg id="monthlyChart" class="svg-chart" viewBox="0 0 560 220"></svg>
+      </div>
+      <div class="glass-band">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <h2 style="font-size:18px; font-weight:500;">2025 daily solar radiation</h2>
+          <span id="seriesHoverTag" style="font-size:12px; color:var(--ink-soft);">Hover chart to inspect</span>
+        </div>
+        <svg id="dailySeriesChart" class="svg-chart" viewBox="0 0 560 220"></svg>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="glass-band">
+        <h2 style="font-size:18px; font-weight:500; margin-bottom:14px;">Radiation distribution</h2>
+        <svg id="histogramChart" class="svg-chart" viewBox="0 0 560 200"></svg>
+      </div>
+      <div class="glass-band">
+        <h2 style="font-size:18px; font-weight:500; margin-bottom:14px;">Cloud cover vs radiation</h2>
+        <svg id="scatterCloudChart" class="svg-chart" viewBox="0 0 560 200"></svg>
+      </div>
+    </div>
+
+    <div class="glass-band">
+      <h2 style="font-size:18px; font-weight:500; margin-bottom:14px;">Yearly weather summary</h2>
+      <div class="table-scroll"><table class="data-table" id="yearlyTable"></table></div>
+    </div>
+  </section>
+
+  <section id="tab-vision" class="tab-view secondary-page">
+    <div class="secondary-header">
+      <h1 class="secondary-title">OpenCV heatmaps and NumPy self-attention</h1>
+      <p class="secondary-sub">Data-as-image batching from the monthly archive and scaled dot-product attention in pure NumPy.</p>
+    </div>
+
+    <div class="two-col">
+      <div class="glass-band">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <h2 style="font-size:18px; font-weight:500;">OpenCV image batch pipeline</h2>
+          <span id="tensorShapeBadge" style="font-size:12px; color:var(--ink-soft);">Shape (5, 64, 64, 3)</span>
+        </div>
+        <div class="vision-imgs">
+          <div>
+            <div style="font-size:12px; color:var(--ink-muted); margin-bottom:6px;">Month by year heatmap</div>
+            <img id="fullHeatmapImg" alt="Month by year radiation heatmap">
+          </div>
+          <div>
+            <div style="font-size:12px; color:var(--ink-muted); margin-bottom:6px;">Cropped and resized region</div>
+            <img id="croppedHeatmapImg" alt="Cropped OpenCV heatmap">
+          </div>
+        </div>
+        <div class="tile-row" id="yearTilesGrid"></div>
+      </div>
+
+      <div class="glass-band">
+        <h2 style="font-size:18px; font-weight:500; margin-bottom:14px;">Scaled dot-product self-attention</h2>
+        <form id="attentionForm" style="display:flex; gap:8px; margin-bottom:10px;">
+          <input type="text" class="text-input" id="attentionInput" value="Clear sunny sky boosts solar panel yield" maxlength="160" style="margin-bottom:0;" aria-label="Sentence for attention">
+          <button type="submit" class="pill-btn">Compute</button>
+        </form>
+        <div class="chip-wrap" id="attentionPresets">
+          <button type="button" class="chip" data-text="Clear sunny sky boosts solar panel yield">Clear sunny sky</button>
+          <button type="button" class="chip" data-text="Heavy monsoon clouds reduce daily solar output">Monsoon clouds</button>
+          <button type="button" class="chip" data-text="Light winter haze lowers midday yield">Winter haze</button>
+        </div>
+        <div id="attentionHoverReadout" style="font-size:12px; color:var(--ink-soft); margin:8px 0;">Hover any cell to inspect attention weight</div>
+        <div id="attentionMatrixWrap" class="table-scroll"></div>
+        <div id="archNotes" style="display:flex; flex-direction:column; gap:8px; margin-top:14px; font-size:13px; color:var(--ink-soft);"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="adjust-backdrop" id="adjustBackdrop"></div>
+  <aside class="adjust-drawer" id="adjustDrawer" role="dialog" aria-modal="true" aria-labelledby="adjustTitle" tabindex="-1">
+    <div class="drawer-head">
+      <h2 class="drawer-title" id="adjustTitle">Adjust forecast and system</h2>
+      <button class="pill-btn" id="closeAdjustBtn" type="button">Done</button>
+    </div>
+
+    <div class="segmented" id="modeToggle">
+      <button class="seg-btn active" data-mode="live" type="button">Live forecast</button>
+      <button class="seg-btn" data-mode="custom" type="button">Simulate sky</button>
+    </div>
+
+    <div class="drawer-group">
+      <label class="drawer-label" for="citySelect">Site</label>
+      <select class="select-input" id="citySelect">
+        <option value="Karachi">Karachi</option>
+        <option value="Lahore">Lahore</option>
+        <option value="Islamabad">Islamabad</option>
+        <option value="Quetta">Quetta</option>
+        <option value="Multan">Multan (unseen site)</option>
+        <option value="__custom__">Custom location...</option>
+      </select>
+
+      <div id="customLocBox" class="hidden" style="margin-top:8px;">
+        <form id="geocodeForm" style="display:flex; gap:8px; margin-bottom:8px;">
+          <input type="text" class="text-input" id="geocodeInput" placeholder="Search city (e.g. Dubai, Tokyo)" style="margin-bottom:0;" aria-label="Search custom city">
+          <button type="submit" class="pill-btn">Search</button>
+        </form>
+        <div id="geocodeStatus" style="font-size:12px; color:var(--ink-muted);"></div>
+        <div id="geocodeResults" class="chip-wrap"></div>
+        <div class="coord-grid">
+          <div><label class="drawer-label" for="customCityInput">Label</label><input type="text" class="text-input" id="customCityInput" value="Dubai"></div>
+          <div><label class="drawer-label" for="customLatInput">Latitude</label><input type="number" class="text-input" id="customLatInput" value="25.0773" min="-90" max="90" step="0.0001"></div>
+          <div><label class="drawer-label" for="customLonInput">Longitude</label><input type="number" class="text-input" id="customLonInput" value="55.3093" min="-180" max="180" step="0.0001"></div>
+          <div><label class="drawer-label" for="customElevInput">Elevation (m)</label><input type="number" class="text-input" id="customElevInput" value="24" min="-500" max="9000" step="1"></div>
+        </div>
+        <button type="button" class="pill-btn" id="applyCustomLocBtn" style="width:100%;">Apply custom location</button>
+      </div>
+
+      <label class="drawer-label" for="classifierSelect" style="margin-top:8px;">Classifier model</label>
+      <select class="select-input" id="classifierSelect">
+        <option value="Gradient Boosting">Gradient Boosting</option>
+        <option value="Decision Tree">Decision Tree</option>
+        <option value="MLP Neural Network">MLP Neural Network</option>
+        <option value="KNN">KNN</option>
+        <option value="Logistic Regression">Logistic Regression</option>
+      </select>
+    </div>
+
+    <div class="drawer-group">
+      <div class="slider-item">
+        <div class="slider-meta"><span>Panel capacity</span><strong id="panelKwVal">5 kW</strong></div>
+        <input type="range" id="panelKwInput" min="1" max="20" step="0.5" value="5">
+      </div>
+      <div class="slider-item">
+        <div class="slider-meta"><span>System cost</span><strong id="systemCostVal">PKR 750,000</strong></div>
+        <input type="range" id="systemCostInput" min="100000" max="3000000" step="25000" value="750000">
+      </div>
+      <div class="slider-item">
+        <div class="slider-meta"><span>Electricity price</span><strong id="elecPriceVal">PKR 45/kWh</strong></div>
+        <input type="range" id="elecPriceInput" min="10" max="100" step="1" value="45">
+      </div>
+      <div class="slider-item">
+        <div class="slider-meta"><span>Performance ratio</span><strong id="perfRatioVal">0.78</strong></div>
+        <input type="range" id="perfRatioInput" min="0.60" max="0.90" step="0.01" value="0.78">
+      </div>
+    </div>
+
+    <div class="drawer-group" id="liveReadoutsGroup">
+      <span class="drawer-label">Observed weather today</span>
+      <div class="readonly-grid">
+        <div><span>Radiation</span><strong id="obsRad">13.51 MJ/m²</strong></div>
+        <div><span>Cloud cover</span><strong id="obsCloud">58%</strong></div>
+        <div><span>Temperature</span><strong id="obsTemp">23.2 °C</strong></div>
+        <div><span>Wind speed</span><strong id="obsWind">2.2 m/s</strong></div>
+      </div>
+    </div>
+
+    <div class="drawer-group hidden" id="simSlidersGroup">
+      <div class="slider-item">
+        <div class="slider-meta"><span>Radiation</span><strong id="simRadVal">20.0 MJ/m²</strong></div>
+        <input type="range" id="simRadInput" min="2" max="28" step="0.5" value="20">
+      </div>
+      <div class="slider-item">
+        <div class="slider-meta"><span>Cloud cover</span><strong id="simCloudVal">18%</strong></div>
+        <input type="range" id="simCloudInput" min="0" max="100" step="1" value="18">
+      </div>
+      <div class="slider-item">
+        <div class="slider-meta"><span>Mean temperature</span><strong id="simTempVal">28.0 °C</strong></div>
+        <input type="range" id="simTempInput" min="5" max="45" step="0.5" value="28">
+      </div>
+      <div class="slider-item">
+        <div class="slider-meta"><span>Wind speed</span><strong id="simWindVal">3.5 m/s</strong></div>
+        <input type="range" id="simWindInput" min="0" max="15" step="0.5" value="3.5">
+      </div>
+    </div>
+  </aside>
+
+  <footer class="footer">
+    Solar Panel Yield Estimator, FAST NUCES Karachi BAI-3C (25k-0101, 25K-0019, 25k-0033)
+  </footer>
+
+  <script>
+    const DUSK_PALETTE = {
+      top: [44, 39, 82],
+      mid: [162, 82, 122],
+      bot: [240, 160, 90]
+    };
+    const CLEAR_PALETTE = {
+      top: [42, 111, 207],
+      mid: [124, 192, 255],
+      bot: [246, 205, 120]
+    };
+
+    const state = {
+      bootstrap: null,
+      city: "Karachi",
+      customSite: null,
+      mode: "live",
+      classifier: "Gradient Boosting",
+      activeModelTab: "Gradient Boosting",
+      regSplit: "test",
+      regTarget: "radiation",
+      hasBackend: false,
+      windSpeed: 2.2,
+      score: 68,
+      paybackDrawn: false,
+      scoreDrawn: false,
+      lastOpener: null,
+      timer: null
+    };
+
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const FULL_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const RING_CIRC = 2 * Math.PI * 82;
+
+    function el(id) {
+      return document.getElementById(id);
+    }
+
+    function fmt(val, dec = 0) {
+      return Number(val).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function clamp(v, lo, hi) {
+      return Math.min(Math.max(v, lo), hi);
+    }
+
+    function mixRgb(a, b, t) {
+      const r = Math.round(a[0] + (b[0] - a[0]) * t);
+      const g = Math.round(a[1] + (b[1] - a[1]) * t);
+      const bl = Math.round(a[2] + (b[2] - a[2]) * t);
+      return `rgb(${r}, ${g}, ${bl})`;
+    }
+
+    function updateSkyVisuals(score, windSpeed) {
+      state.score = score;
+      state.windSpeed = windSpeed;
+      const t = clamp(score / 100, 0, 1);
+      const root = document.documentElement.style;
+      root.setProperty("--sky-top", mixRgb(DUSK_PALETTE.top, CLEAR_PALETTE.top, t));
+      root.setProperty("--sky-mid", mixRgb(DUSK_PALETTE.mid, CLEAR_PALETTE.mid, t));
+      root.setProperty("--sky-bot", mixRgb(DUSK_PALETTE.bot, CLEAR_PALETTE.bot, t));
+      root.setProperty("--haze-opacity", (0.85 * (1 - t)).toFixed(3));
+      root.setProperty("--sun-opacity", (0.35 + 0.65 * t).toFixed(2));
+      root.setProperty("--sun-blur", `${(38 - 28 * t).toFixed(1)}px`);
+      root.setProperty("--sun-scale", (0.86 + 0.24 * t).toFixed(2));
+    }
+
+    function computeLocalPrediction() {
+      const capacityKW = Number(el("panelKwInput").value);
+      const systemCost = Number(el("systemCostInput").value);
+      const price = Number(el("elecPriceInput").value);
+      const pr = Number(el("perfRatioInput").value);
+
+      const mj = state.mode === "custom" ? Number(el("simRadInput").value) : 13.7;
+      const cloudPercent = state.mode === "custom" ? Number(el("simCloudInput").value) : 28;
+      const tempC = state.mode === "custom" ? Number(el("simTempInput").value) : 23.2;
+      const wind = state.mode === "custom" ? Number(el("simWindInput").value) : 2.2;
+
+      const sunHours = mj / 3.6;
+      const seasonalPercentile = 100 / (1 + Math.exp(-(mj - 13) / 2.6));
+      const cloudClarity = 100 - cloudPercent;
+      const thermalComfort = clamp(100 - 4 * Math.max(0, tempC - 25), 0, 100);
+      const score = Math.round(clamp(0.7 * seasonalPercentile + 0.2 * cloudClarity + 0.1 * thermalComfort + 4, 0, 100));
+      const effectivePR = pr * (1 - 0.0045 * (tempC + 12 - 25));
+      const dailyKWh = capacityKW * sunHours * effectivePR;
+      const dailySavingsPKR = dailyKWh * price;
+      const annualKWh = capacityKW * 1877.7 * pr;
+      const annualSavings = annualKWh * price;
+      const paybackYears = systemCost / annualSavings;
+      const annualROI = (annualSavings / systemCost) * 100;
+
+      const lPoor = (46 - score) / 7.8;
+      const lOk = 0;
+      const lGood = (score - 80.3) / 10;
+      const m = Math.max(lPoor, lOk, lGood);
+      const ePoor = Math.exp(lPoor - m);
+      const eOk = Math.exp(lOk - m);
+      const eGood = Math.exp(lGood - m);
+      const sum = ePoor + eOk + eGood;
+      const pPoor = (ePoor / sum) * 100;
+      const pOk = (eOk / sum) * 100;
+      const pGood = (eGood / sum) * 100;
+
+      let predictedClass = "OK";
+      if (pPoor >= pOk && pPoor >= pGood) predictedClass = "Poor";
+      else if (pGood >= pOk && pGood >= pPoor) predictedClass = "Good";
+
+      return {
+        city: state.customSite ? state.customSite.city : state.city,
+        target_date: "2026-12-08",
+        predicted_radiation_mj: mj,
+        predicted_class: predictedClass,
+        class_probabilities: { Poor: pPoor, OK: pOk, Good: pGood },
+        solar_day_score: {
+          score,
+          components: {
+            radiation_percentile: seasonalPercentile,
+            cloud_clarity: cloudClarity,
+            thermal_comfort: thermalComfort
+          }
+        },
+        energy_and_payback: {
+          peak_sun_hours: sunHours,
+          tomorrow_kwh: dailyKWh,
+          tomorrow_savings: dailySavingsPKR,
+          annual_kwh: annualKWh,
+          annual_savings: annualSavings,
+          payback_years: paybackYears,
+          annual_roi_percent: annualROI,
+          currency: "PKR"
+        },
+        inputs_summary: {
+          radiation_mj: state.mode === "custom" ? mj : 13.51,
+          cloud_cover: state.mode === "custom" ? cloudPercent : 58,
+          temperature_mean: tempC,
+          wind_speed_ms: wind
+        }
+      };
+    }
+
+    function formatDateHeading(city, isoDate) {
+      const d = new Date(`${isoDate}T00:00:00`);
+      if (Number.isNaN(d.getTime())) return `${city}, ${isoDate}`;
+      return `${city}, ${DAYS[d.getDay()]} ${d.getDate()} ${FULL_MONTHS[d.getMonth()]}`;
+    }
+
+    function monthNameFromIso(isoDate) {
+      const d = new Date(`${isoDate}T00:00:00`);
+      return Number.isNaN(d.getTime()) ? "this month" : FULL_MONTHS[d.getMonth()];
+    }
+
+    function animateCount(node, target, decimals) {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        node.textContent = target.toFixed(decimals);
+        return;
+      }
+      const start = 0;
+      const t0 = performance.now();
+      function step(now) {
+        const p = Math.min((now - t0) / 800, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        node.textContent = (start + (target - start) * eased).toFixed(decimals);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function renderForecast(pred, animateHero) {
+      const ep = pred.energy_and_payback;
+      const probs = pred.class_probabilities;
+      const comp = pred.solar_day_score.components;
+      const score = Math.round(pred.solar_day_score.score);
+      const monthName = monthNameFromIso(pred.target_date);
+      const city = pred.city || state.city;
+      const wind = pred.inputs_summary ? pred.inputs_summary.wind_speed_ms : 2.2;
+
+      updateSkyVisuals(score, wind);
+
+      el("heroDateLine").textContent = formatDateHeading(city, pred.target_date);
+
+      const argmaxClass = Object.entries(probs).reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+      const headlines = {
+        Poor: "Tomorrow the sun stays mostly hidden.",
+        OK: "Tomorrow brings a fair amount of sun.",
+        Good: "Tomorrow the sun is out in force."
+      };
+      el("heroHeadline").textContent = headlines[argmaxClass] || headlines[pred.predicted_class] || headlines.OK;
+
+      if (animateHero) {
+        animateCount(el("heroMj"), pred.predicted_radiation_mj, 1);
+      } else {
+        el("heroMj").textContent = pred.predicted_radiation_mj.toFixed(1);
+      }
+
+      const pct = Math.round(comp.radiation_percentile);
+      el("heroSeasonal").textContent = `brighter than ${pct}% of ${monthName} days`;
+
+      const advices = {
+        Poor: "Save heavy laundry and pumping for a clearer day.",
+        OK: "Run heavy appliances near noon.",
+        Good: "Ideal day to run high-load appliances through midday."
+      };
+      el("heroAdvice").textContent = advices[argmaxClass] || advices.OK;
+
+      el("factSunHours").textContent = ep.peak_sun_hours.toFixed(2);
+      el("factDailyKwh").textContent = ep.tomorrow_kwh.toFixed(1);
+      el("factSaved").textContent = `${ep.currency} ${fmt(Math.round(ep.tomorrow_savings))}`;
+
+      const capKw = Number(el("panelKwInput").value);
+      const elecPrice = Number(el("elecPriceInput").value);
+      const sysCost = Number(el("systemCostInput").value);
+
+      el("paybackHeadline").textContent = `Pays for itself in ${ep.payback_years.toFixed(1)} years`;
+      el("paybackLead").textContent =
+        `A ${capKw} kW system saves ${ep.currency} ${fmt(Math.round(ep.annual_savings))} a year at ${ep.currency} ${fmt(elecPrice)}/kWh, giving a ${ep.annual_roi_percent.toFixed(1)}% annual return.`;
+
+      renderPaybackChart(sysCost, ep.annual_savings, ep.payback_years);
+
+      el("scoreHeadline").textContent = `Scored ${score} out of 100`;
+      const clarity = Math.round(comp.cloud_clarity);
+      const thermal = Math.round(comp.thermal_comfort);
+      el("scoreLead").textContent =
+        clarity >= 65
+          ? `Mostly clear air and comfortable panel temperatures give ${city} balanced solar conditions.`
+          : `Cloud cover attenuates incoming sunlight, lowering tomorrow's overall solar potential.`;
+
+      el("segPoor").style.width = `${probs.Poor.toFixed(1)}%`;
+      el("segOk").style.width = `${probs.OK.toFixed(1)}%`;
+      el("segGood").style.width = `${probs.Good.toFixed(1)}%`;
+      el("probPoorTxt").textContent = `${probs.Poor.toFixed(1)}%`;
+      el("probOkTxt").textContent = `${probs.OK.toFixed(1)}%`;
+      el("probGoodTxt").textContent = `${probs.Good.toFixed(1)}%`;
+
+      el("scoreRingNum").textContent = score;
+      if (state.scoreDrawn || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const ring = el("scoreRingPath");
+        ring.style.strokeDasharray = RING_CIRC.toFixed(2);
+        ring.style.strokeDashoffset = (RING_CIRC * (1 - score / 100)).toFixed(2);
+      }
+
+      el("compRadLabel").textContent = `Brightness for ${monthName}`;
+      el("compRadVal").textContent = pct;
+      el("compRadFill").style.width = `${pct}%`;
+      el("compCloudVal").textContent = clarity;
+      el("compCloudFill").style.width = `${clarity}%`;
+      el("compThermalVal").textContent = thermal;
+      el("compThermalFill").style.width = `${thermal}%`;
+
+      if (pred.inputs_summary) {
+        el("obsRad").textContent = `${pred.inputs_summary.radiation_mj} MJ/m²`;
+        el("obsCloud").textContent = `${pred.inputs_summary.cloud_cover}%`;
+        el("obsTemp").textContent = `${pred.inputs_summary.temperature_mean} °C`;
+        el("obsWind").textContent = `${pred.inputs_summary.wind_speed_ms} m/s`;
+      }
+    }
+
+    function renderPaybackChart(systemCost, annualSavings, paybackYears) {
+      const svg = el("paybackChart");
+      const w = 560, h = 260, pad = { l: 58, r: 22, t: 24, b: 32 };
+      const yrs = Array.from({ length: 11 }, (_, i) => i);
+      const maxVal = Math.max(systemCost * 1.35, annualSavings * 10);
+      const x = (yr) => pad.l + (yr / 10) * (w - pad.l - pad.r);
+      const y = (v) => h - pad.b - (v / maxVal) * (h - pad.t - pad.b);
+
+      const pts = yrs.map((yr) => `${x(yr).toFixed(1)},${y(yr * annualSavings).toFixed(1)}`).join(" ");
+      const costY = y(systemCost).toFixed(1);
+
+      let totalLen = 0;
+      for (let i = 1; i < yrs.length; i++) {
+        const dx = x(yrs[i]) - x(yrs[i - 1]);
+        const dy = y(yrs[i] * annualSavings) - y(yrs[i - 1] * annualSavings);
+        totalLen += Math.hypot(dx, dy);
+      }
+
+      const shouldShowLine = state.paybackDrawn || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const dashOffset = shouldShowLine ? 0 : totalLen;
+
+      let marker = "";
+      if (paybackYears <= 10) {
+        const bx = x(paybackYears).toFixed(1);
+        const by = y(systemCost).toFixed(1);
+        marker = `
+          <circle cx="${bx}" cy="${by}" r="5.5" fill="#ffffff"></circle>
+          <text x="${Math.min(Number(bx) + 10, w - 120)}" y="${Number(by) - 12}" font-size="13" font-weight="500" fill="#ffffff">Break-even at ${paybackYears.toFixed(1)} yrs</text>
+        `;
+      }
+
+      svg.innerHTML = `
+        <line x1="${pad.l}" y1="${costY}" x2="${w - pad.r}" y2="${costY}" stroke="rgba(255,255,255,0.45)" stroke-dasharray="6 5" stroke-width="1.5"></line>
+        <text x="${pad.l}" y="${Number(costY) - 8}" font-size="12" font-weight="400" fill="rgba(255,255,255,0.72)">System cost</text>
+        <polyline id="paybackLine" class="payback-path" points="${pts}" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${totalLen.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}"></polyline>
+        ${marker}
+        ${yrs.filter((i) => i % 2 === 0).map((i) => `<text x="${x(i)}" y="${h - 8}" text-anchor="middle" font-size="12" fill="rgba(255,255,255,0.62)">Year ${i}</text>`).join("")}
+        <text x="${pad.l - 10}" y="${pad.t + 6}" text-anchor="end" font-size="11" fill="rgba(255,255,255,0.62)">${Math.round(maxVal / 1000)}k</text>
+        <text x="${pad.l - 10}" y="${h - pad.b + 4}" text-anchor="end" font-size="11" fill="rgba(255,255,255,0.62)">0</text>
+      `;
+    }
+
+    function initDustCanvas() {
+      const canvas = el("dustCanvas");
+      const ctx = canvas.getContext("2d");
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let width = 0, height = 0;
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      const motes = Array.from({ length: 70 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 0.8 + Math.random() * 1.6,
+        a: 0.16 + Math.random() * 0.34,
+        vy: (Math.random() - 0.5) * 0.22,
+        vxFactor: 0.5 + Math.random() * 0.8
+      }));
+
+      function drawStatic() {
+        ctx.clearRect(0, 0, width, height);
+        for (const m of motes) {
+          ctx.fillStyle = `rgba(255, 250, 238, ${m.a})`;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      if (reduced) {
+        drawStatic();
+        return;
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, width, height);
+        const speed = 0.18 + state.windSpeed * 0.16;
+        for (const m of motes) {
+          m.x += speed * m.vxFactor;
+          m.y += m.vy;
+          if (m.x > width + 8) m.x = -8;
+          if (m.y > height + 8) m.y = -8;
+          if (m.y < -8) m.y = height + 8;
+          ctx.fillStyle = `rgba(255, 250, 238, ${m.a})`;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function initScrollAndParallax() {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      window.addEventListener(
+        "scroll",
+        () => {
+          const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+          const ratio = clamp(window.scrollY / maxScroll, 0, 1);
+          document.documentElement.style.setProperty("--dusk-dim", (ratio * 0.65).toFixed(3));
+        },
+        { passive: true }
+      );
+
+      if (!reduced) {
+        window.addEventListener(
+          "pointermove",
+          (e) => {
+            const nx = (e.clientX / window.innerWidth - 0.5) * -18;
+            const ny = (e.clientY / window.innerHeight - 0.5) * -14;
+            document.documentElement.style.setProperty("--sun-px", `${nx.toFixed(1)}px`);
+            document.documentElement.style.setProperty("--sun-py", `${ny.toFixed(1)}px`);
+          },
+          { passive: true }
+        );
+      }
+
+      if ("IntersectionObserver" in window) {
+        const payObs = new IntersectionObserver(
+          (entries) => {
+            if (entries[0].isIntersecting && !state.paybackDrawn) {
+              state.paybackDrawn = true;
+              const line = el("paybackLine");
+              if (line) line.style.strokeDashoffset = "0";
+            }
+          },
+          { threshold: 0.3 }
+        );
+        payObs.observe(el("paybackSection"));
+
+        const scoreObs = new IntersectionObserver(
+          (entries) => {
+            if (entries[0].isIntersecting && !state.scoreDrawn) {
+              state.scoreDrawn = true;
+              const ring = el("scoreRingPath");
+              ring.style.strokeDasharray = RING_CIRC.toFixed(2);
+              ring.style.strokeDashoffset = (RING_CIRC * (1 - state.score / 100)).toFixed(2);
+            }
+          },
+          { threshold: 0.3 }
+        );
+        scoreObs.observe(el("scoreSection"));
+      }
+    }
+
+    function bindDrawer() {
+      const drawer = el("adjustDrawer");
+      const backdrop = el("adjustBackdrop");
+
+      function openDrawer(forceSimulate) {
+        state.lastOpener = document.activeElement;
+        if (forceSimulate) setMode("custom");
+        drawer.classList.add("open");
+        backdrop.classList.add("open");
+        drawer.focus();
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove("open");
+        backdrop.classList.remove("open");
+        if (state.lastOpener && typeof state.lastOpener.focus === "function") {
+          state.lastOpener.focus();
+        }
+      }
+
+      el("openAdjustBtn").addEventListener("click", () => openDrawer(false));
+      el("heroSimBtn").addEventListener("click", () => openDrawer(true));
+      el("closeAdjustBtn").addEventListener("click", closeDrawer);
+      backdrop.addEventListener("click", closeDrawer);
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && drawer.classList.contains("open")) {
+          closeDrawer();
+        }
+      });
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll("#modeToggle .seg-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.mode === mode);
+      });
+      const isSim = mode === "custom";
+      el("simSlidersGroup").classList.toggle("hidden", !isSim);
+      el("liveReadoutsGroup").classList.toggle("hidden", isSim);
+      triggerPrediction();
+    }
+
+    function bindControls() {
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".tab-view").forEach((v) => v.classList.remove("active"));
+          btn.classList.add("active");
+          el(`tab-${btn.dataset.tab}`).classList.add("active");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      document.querySelectorAll("#modeToggle .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setMode(btn.dataset.mode));
+      });
+
+      el("citySelect").addEventListener("change", async (e) => {
+        const val = e.target.value;
+        const isCustom = val === "__custom__";
+        el("customLocBox").classList.toggle("hidden", !isCustom);
+        if (isCustom) {
+          if (!state.customSite) state.customSite = readCustomLoc();
+          await applySiteSelection();
+          return;
+        }
+        state.city = val;
+        state.customSite = null;
+        await applySiteSelection();
+      });
+
+      el("geocodeForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const q = el("geocodeInput").value.trim();
+        if (q.length < 2) {
+          el("geocodeStatus").textContent = "Enter at least 2 characters.";
+          return;
+        }
+        el("geocodeStatus").textContent = "Searching...";
+        try {
+          const res = await fetch(`/api/geocode?q=${encodeURIComponent(q)}`);
+          if (!res.ok) throw new Error();
+          const results = (await res.json()).results || [];
+          if (!results.length) {
+            el("geocodeStatus").textContent = "No matching cities found.";
+            el("geocodeResults").innerHTML = "";
+            return;
+          }
+          el("geocodeStatus").textContent = "Select a city:";
+          el("geocodeResults").innerHTML = results
+            .map((r, idx) => `<button type="button" class="chip" data-idx="${idx}">${escapeHtml(r.name)}${r.country ? `, ${escapeHtml(r.country)}` : ""} (${r.latitude.toFixed(2)}, ${r.longitude.toFixed(2)})</button>`)
+            .join("");
+          el("geocodeResults").querySelectorAll(".chip").forEach((chip) => {
+            chip.addEventListener("click", async () => {
+              const picked = results[Number(chip.dataset.idx)];
+              el("customCityInput").value = picked.country ? `${picked.name}, ${picked.country}` : picked.name;
+              el("customLatInput").value = picked.latitude;
+              el("customLonInput").value = picked.longitude;
+              el("customElevInput").value = picked.elevation_m;
+              state.customSite = {
+                city: el("customCityInput").value.trim(),
+                latitude: picked.latitude,
+                longitude: picked.longitude,
+                elevation_m: picked.elevation_m,
+                timezone: picked.timezone || "auto"
+              };
+              await applySiteSelection();
+            });
+          });
+        } catch (_) {
+          el("geocodeStatus").textContent = "Search unavailable offline.";
+        }
+      });
+
+      el("applyCustomLocBtn").addEventListener("click", async () => {
+        const loc = readCustomLoc();
+        if (Number.isNaN(loc.latitude) || Number.isNaN(loc.longitude) || loc.latitude < -90 || loc.latitude > 90 || loc.longitude < -180 || loc.longitude > 180) {
+          el("geocodeStatus").textContent = "Enter valid coordinates.";
+          return;
+        }
+        state.customSite = loc;
+        await applySiteSelection();
+      });
+
+      el("classifierSelect").addEventListener("change", (e) => {
+        state.classifier = e.target.value;
+        triggerPrediction();
+      });
+
+      ["panelKwInput", "systemCostInput", "elecPriceInput", "perfRatioInput", "simRadInput", "simCloudInput", "simTempInput", "simWindInput"].forEach((id) => {
+        el(id).addEventListener("input", () => {
+          syncSliderText();
+          if (!state.hasBackend) {
+            renderForecast(computeLocalPrediction(), false);
+          } else {
+            triggerPrediction();
+          }
+        });
+      });
+    }
+
+    function readCustomLoc() {
+      return {
+        city: el("customCityInput").value.trim() || "Custom location",
+        latitude: Number(el("customLatInput").value),
+        longitude: Number(el("customLonInput").value),
+        elevation_m: Number(el("customElevInput").value) || 0,
+        timezone: "auto"
+      };
+    }
+
+    function syncSliderText() {
+      el("panelKwVal").textContent = `${Number(el("panelKwInput").value)} kW`;
+      el("systemCostVal").textContent = `PKR ${fmt(el("systemCostInput").value)}`;
+      el("elecPriceVal").textContent = `PKR ${fmt(el("elecPriceInput").value)}/kWh`;
+      el("perfRatioVal").textContent = Number(el("perfRatioInput").value).toFixed(2);
+      el("simRadVal").textContent = `${Number(el("simRadInput").value).toFixed(1)} MJ/m²`;
+      el("simCloudVal").textContent = `${el("simCloudInput").value}%`;
+      el("simTempVal").textContent = `${Number(el("simTempInput").value).toFixed(1)} °C`;
+      el("simWindVal").textContent = `${Number(el("simWindInput").value).toFixed(1)} m/s`;
+    }
+
+    function triggerPrediction() {
+      clearTimeout(state.timer);
+      state.timer = setTimeout(fetchPrediction, 90);
+    }
+
+    async function fetchPrediction() {
+      if (!state.hasBackend) {
+        renderForecast(computeLocalPrediction(), false);
+        return;
+      }
+      const payload = {
+        city: state.customSite ? state.customSite.city : state.city,
+        mode: state.mode,
+        classifier: state.classifier,
+        panel_kw: Number(el("panelKwInput").value),
+        system_cost: Number(el("systemCostInput").value),
+        electricity_price: Number(el("elecPriceInput").value),
+        performance_ratio: Number(el("perfRatioInput").value),
+        radiation_mj: Number(el("simRadInput").value),
+        cloud_cover: Number(el("simCloudInput").value),
+        temperature_mean: Number(el("simTempInput").value),
+        wind_speed_ms: Number(el("simWindInput").value)
+      };
+      if (state.customSite) {
+        payload.latitude = state.customSite.latitude;
+        payload.longitude = state.customSite.longitude;
+        payload.elevation_m = state.customSite.elevation_m;
+        payload.timezone = state.customSite.timezone || "auto";
+      }
+      try {
+        const res = await fetch("/api/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) return;
+        renderForecast(await res.json(), false);
+      } catch (_) {
+        renderForecast(computeLocalPrediction(), false);
+      }
+    }
+
+    async function applySiteSelection() {
+      if (state.customSite) el("geocodeStatus").textContent = `Loading ${state.customSite.city}...`;
+      await fetchPrediction();
+      if (!state.hasBackend) return;
+      const params = new URLSearchParams();
+      if (state.customSite) {
+        params.set("city", state.customSite.city);
+        params.set("latitude", String(state.customSite.latitude));
+        params.set("longitude", String(state.customSite.longitude));
+        params.set("elevation_m", String(state.customSite.elevation_m));
+        params.set("timezone", state.customSite.timezone || "auto");
+      } else {
+        params.set("city", state.city);
+      }
+      const res = await fetch(`/api/explore?${params.toString()}`);
+      if (res.ok) {
+        const data = await res.json();
+        renderExplorerSection(data.exploration, data.site.city);
+        if (state.customSite) el("geocodeStatus").textContent = `Active: ${data.site.city}`;
+      }
+    }
+
+    function bindModelControls() {
+      document.querySelectorAll("#regSplitToggle .seg-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("#regSplitToggle .seg-btn").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          state.regSplit = b.dataset.split;
+          if (state.bootstrap) renderRegressionTable(state.bootstrap.models);
+        });
+      });
+      document.querySelectorAll("#regTargetToggle .seg-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("#regTargetToggle .seg-btn").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          state.regTarget = b.dataset.target;
+          if (state.bootstrap) renderRegressionTable(state.bootstrap.models);
+        });
+      });
+    }
+
+    function renderRegressionTable(models) {
+      const isUnseen = state.regSplit === "unseen";
+      const isYield = state.regTarget === "yield";
+      const modelDict = isYield
+        ? (isUnseen ? models.unseen_yield_models : models.yield_models)
+        : (isUnseen ? models.unseen_regression_models : models.regression_models);
+      const baseDict = isYield
+        ? (isUnseen ? models.unseen_baselines.normalized_yield : models.baselines.normalized_yield)
+        : (isUnseen ? models.unseen_baselines.regression : models.baselines.regression);
+      const bestKey = Object.keys(modelDict).reduce((a, b) => (modelDict[a].mae < modelDict[b].mae ? a : b));
+      const rows = [
+        ...Object.entries(modelDict).map(([name, m]) => ({ name, ...m, cv_mae_mean: m.cv_mae_mean ?? null, highlight: name === bestKey })),
+        ...Object.entries(baseDict).map(([name, m]) => ({ name, ...m, cv_mae_mean: null, highlight: false }))
+      ];
+      el("regTable").innerHTML = `
+        <thead><tr><th>Model or baseline</th><th>MAE</th><th>RMSE</th><th>R²</th><th>CV MAE</th></tr></thead>
+        <tbody>${rows.map((r) => `<tr class="${r.highlight ? "highlight" : ""}"><td>${r.name}</td><td>${r.mae.toFixed(3)}</td><td>${r.rmse.toFixed(3)}</td><td>${r.r2.toFixed(3)}</td><td>${r.cv_mae_mean !== null ? r.cv_mae_mean.toFixed(3) : "—"}</td></tr>`).join("")}</tbody>
+      `;
+    }
+
+    function renderModelsSection(models, scoreVal) {
+      const s = models.split;
+      const uy = models.unseen_yield_models[models.best_yield_regressor];
+      el("modelSummaryRow").innerHTML = [
+        { label: "Multi-site training", val: `${fmt(s.train_samples)} days` },
+        { label: "2025 holdout", val: `${fmt(s.test_samples)} days` },
+        { label: "Unseen site", val: `${s.unseen_site} (${s.unseen_site_samples} d)` },
+        { label: "Unseen yield R²", val: `${uy.r2.toFixed(3)} (MAE ${uy.mae.toFixed(3)})` }
+      ].map((k) => `<div class="stat-open"><span>${k.label}</span><strong>${k.val}</strong></div>`).join("");
+
+      renderRegressionTable(models);
+      renderDualLineChart(el("regSeriesChart"), models.test_predictions);
+
+      const clsNames = Object.keys(models.classification_models);
+      el("clsModelTabs").innerHTML = clsNames
+        .map((n) => `<button type="button" class="chip ${n === state.activeModelTab ? "selected" : ""}" data-cls="${n}">${n}</button>`)
+        .join("");
+      el("clsModelTabs").querySelectorAll("button").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.activeModelTab = b.dataset.cls;
+          renderModelsSection(models, scoreVal);
+        });
+      });
+
+      const active = models.classification_models[state.activeModelTab];
+      const unseen = models.unseen_classification_models[state.activeModelTab];
+      el("clsSelectedMetrics").innerHTML = `
+        <div><span>2025 accuracy</span><strong>${(active.accuracy * 100).toFixed(1)}%</strong></div>
+        <div><span>Unseen Multan</span><strong>${(unseen.accuracy * 100).toFixed(1)}%</strong></div>
+      `;
+
+      const labels = ["Poor", "OK", "Good"];
+      const maxC = Math.max(...active.confusion_matrix.flat(), 1);
+      let cm = `<div class="cm-head"></div>${labels.map((l) => `<div class="cm-head">${l}</div>`).join("")}`;
+      active.confusion_matrix.forEach((row, r) => {
+        cm += `<div class="cm-head">${labels[r]}</div>`;
+        row.forEach((val, c) => {
+          const a = (0.14 + 0.65 * (val / maxC)).toFixed(2);
+          const bg = r === c ? `rgba(129, 178, 154, ${a})` : `rgba(255, 255, 255, ${a * 0.35})`;
+          cm += `<div class="cm-cell" style="background:${bg}">${val}</div>`;
+        });
+      });
+      el("confusionMatrixGrid").innerHTML = cm;
+
+      el("tuningBars").innerHTML = active.tuning
+        .map((t) => `<div><div class="thin-bar-head"><span>${t.param}</span><strong>${(t.cv_accuracy * 100).toFixed(1)}%</strong></div><div class="thin-track"><div class="thin-fill" style="width:${t.cv_accuracy * 100}%"></div></div></div>`)
+        .join("");
+
+      const maj = Object.entries(models.baselines.classification)[0];
+      const umaj = Object.entries(models.unseen_baselines.classification)[0];
+      const clsRows = [
+        ...clsNames.map((n) => ({ name: n, ...models.classification_models[n], unseen_acc: models.unseen_classification_models[n].accuracy, highlight: n === models.best_classifier })),
+        { name: maj[0], ...maj[1], unseen_acc: umaj[1].accuracy, cv_accuracy_mean: null, highlight: false }
+      ];
+      el("clsCompareTable").innerHTML = `
+        <thead><tr><th>Classifier</th><th>2025</th><th>Multan</th><th>F1</th><th>CV</th></tr></thead>
+        <tbody>${clsRows.map((r) => `<tr class="${r.highlight ? "highlight" : ""}"><td>${r.name}</td><td>${(r.accuracy * 100).toFixed(1)}%</td><td>${(r.unseen_acc * 100).toFixed(1)}%</td><td>${r.f1_macro.toFixed(3)}</td><td>${r.cv_accuracy_mean !== null ? `${(r.cv_accuracy_mean * 100).toFixed(1)}%` : "—"}</td></tr>`).join("")}</tbody>
+      `;
+
+      const resPanels = [
+        { title: "By season", rows: models.residuals.by_season },
+        { title: "By sky", rows: models.residuals.by_sky },
+        { title: "By site", rows: models.residuals.by_site }
+      ];
+      el("residualGrid").innerHTML = resPanels
+        .map((p) => `<div><div style="font-size:13px; color:var(--ink-soft); margin-bottom:8px;">${p.title}</div><table class="data-table"><thead><tr><th>Group</th><th>MAE</th><th>Bias</th><th>R²</th></tr></thead><tbody>${p.rows.map((r) => `<tr class="${r.group === "Multan" ? "highlight" : ""}"><td>${r.group}</td><td>${r.mae.toFixed(2)}</td><td>${r.bias >= 0 ? "+" : ""}${r.bias.toFixed(2)}</td><td>${r.r2.toFixed(2)}</td></tr>`).join("")}</tbody></table></div>`)
+        .join("");
+
+      el("scoreValidationTable").innerHTML = `
+        <thead><tr><th>Preset</th><th>Weights</th><th>Energy r</th><th>Score r</th><th>MAE</th></tr></thead>
+        <tbody>${scoreVal.candidates.map((c) => `<tr class="${c.name === scoreVal.selected.name ? "highlight" : ""}"><td>${c.name}</td><td>${c.weights.radiation}/${c.weights.cloud}/${c.weights.thermal}</td><td>${c.energy_correlation.toFixed(3)}</td><td>${c.pred_vs_actual_score_corr.toFixed(3)}</td><td>${c.score_mae.toFixed(1)}</td></tr>`).join("")}</tbody>
+      `;
+      renderScatterSvg(el("scoreScatterChart"), scoreVal.validation_scatter.map((d) => ({ x: d.actual_score, y: d.predicted_score })), 100, 100, "Actual score", "Predicted score");
+    }
+
+    function renderDualLineChart(svg, rows) {
+      const sample = rows.filter((_, i) => i % 3 === 0);
+      const w = 560, h = 190, pad = { l: 38, r: 14, t: 18, b: 26 };
+      const x = (i) => pad.l + (i / Math.max(sample.length - 1, 1)) * (w - pad.l - pad.r);
+      const y = (v) => h - pad.b - (v / 30) * (h - pad.t - pad.b);
+      const act = sample.map((d, i) => `${x(i).toFixed(1)},${y(d.actual_radiation).toFixed(1)}`).join(" ");
+      const pred = sample.map((d, i) => `${x(i).toFixed(1)},${y(d.predicted_radiation).toFixed(1)}`).join(" ");
+      svg.innerHTML = `
+        <polyline points="${act}" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.5"></polyline>
+        <polyline points="${pred}" fill="none" stroke="#ffffff" stroke-width="2"></polyline>
+        <text x="${pad.l}" y="14" font-size="11" fill="rgba(255,255,255,0.58)">Actual</text>
+        <text x="${pad.l + 48}" y="14" font-size="11" fill="#ffffff">Predicted</text>
+      `;
+    }
+
+    function renderExplorerSection(exp, cityName) {
+      const s = exp.summary;
+      el("explorerTitle").textContent = `Five-year weather archive for ${cityName}`;
+      el("explorerStatsStrip").innerHTML = [
+        { label: "Total days", val: `${fmt(s.total_days)}` },
+        { label: "Mean radiation", val: `${s.radiation_mean} MJ/m²` },
+        { label: "Mean cloud cover", val: `${s.cloud_mean}%` },
+        { label: "Mean temperature", val: `${s.temp_mean} °C` }
+      ].map((k) => `<div class="stat-open"><span>${k.label}</span><strong>${k.val}</strong></div>`).join("");
+
+      const mMax = Math.max(...exp.monthly_summary.map((m) => m.radiation_mean)) * 1.15;
+      const bw = 508 / exp.monthly_summary.length;
+      el("monthlyChart").innerHTML = exp.monthly_summary
+        .map((m, i) => {
+          const bh = (m.radiation_mean / mMax) * 172;
+          const x = 38 + i * bw + 5;
+          const y = 192 - bh;
+          return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw - 10).toFixed(1)}" height="${bh.toFixed(1)}" rx="6" fill="rgba(255,255,255,0.82)"></rect>
+            <text x="${(x + (bw - 10) / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-size="10" fill="#ffffff">${m.radiation_mean.toFixed(1)}</text>
+            <text x="${(x + (bw - 10) / 2).toFixed(1)}" y="212" text-anchor="middle" font-size="10" fill="rgba(255,255,255,0.6)">${MONTHS[i]}</text>`;
+        })
+        .join("");
+
+      const ser = exp.latest_year_series;
+      const sx = (i) => 38 + (i / Math.max(ser.length - 1, 1)) * 508;
+      const sy = (v) => 192 - (v / 30) * 174;
+      const pts = ser.map((d, i) => `${sx(i).toFixed(1)},${sy(d.radiation).toFixed(1)}`).join(" ");
+      const dSvg = el("dailySeriesChart");
+      dSvg.innerHTML = `<polygon points="${sx(0).toFixed(1)},192 ${pts} ${sx(ser.length - 1).toFixed(1)},192" fill="rgba(255,255,255,0.14)"></polygon><polyline points="${pts}" fill="none" stroke="#ffffff" stroke-width="1.8"></polyline>`;
+      dSvg.onmousemove = (evt) => {
+        const rect = dSvg.getBoundingClientRect();
+        const r = clamp((((evt.clientX - rect.left) / rect.width) * 560 - 38) / 508, 0, 1);
+        const item = ser[Math.round(r * (ser.length - 1))];
+        el("seriesHoverTag").textContent = `${item.date}, ${item.radiation} MJ/m², ${item.cloud}% cloud`;
+      };
+
+      const hMax = Math.max(...exp.histogram.counts, 1);
+      const hbw = 508 / exp.histogram.counts.length;
+      el("histogramChart").innerHTML = exp.histogram.counts
+        .map((c, i) => {
+          const bh = (c / hMax) * 165;
+          return `<rect x="${(38 + i * hbw + 2).toFixed(1)}" y="${(184 - bh).toFixed(1)}" width="${Math.max(hbw - 4, 2).toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="rgba(255,255,255,0.78)"></rect>`;
+        })
+        .join("");
+
+      renderScatterSvg(el("scatterCloudChart"), exp.scatter_sample.map((d) => ({ x: d.cloud, y: d.radiation })), 100, 30, "Cloud cover (%)", "Radiation (MJ/m²)");
+
+      el("yearlyTable").innerHTML = `
+        <thead><tr><th>Year</th><th>Days</th><th>Mean radiation</th><th>Total radiation</th><th>Cloud cover</th><th>Temperature</th></tr></thead>
+        <tbody>${exp.yearly_summary.map((y) => `<tr><td><strong>${y.year}</strong></td><td>${y.days}</td><td>${y.radiation_mean} MJ/m²</td><td>${fmt(y.radiation_total)} MJ/m²</td><td>${y.cloud_mean}%</td><td>${y.temp_mean} °C</td></tr>`).join("")}</tbody>
+      `;
+    }
+
+    function renderScatterSvg(svg, pts, mx, my, xl, yl) {
+      const w = 560, h = 200, pad = { l: 40, r: 14, t: 16, b: 28 };
+      const x = (v) => pad.l + (clamp(v, 0, mx) / mx) * (w - pad.l - pad.r);
+      const y = (v) => h - pad.b - (clamp(v, 0, my) / my) * (h - pad.t - pad.b);
+      svg.innerHTML = `
+        <line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="rgba(255,255,255,0.22)"></line>
+        <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="rgba(255,255,255,0.22)"></line>
+        ${pts.map((p) => `<circle cx="${x(p.x).toFixed(1)}" cy="${y(p.y).toFixed(1)}" r="3" fill="rgba(255,255,255,0.68)"></circle>`).join("")}
+        <text x="${(pad.l + w - pad.r) / 2}" y="${h - 6}" text-anchor="middle" font-size="11" fill="rgba(255,255,255,0.62)">${xl}</text>
+        <text x="${pad.l + 8}" y="${pad.t + 10}" font-size="11" fill="rgba(255,255,255,0.62)">${yl}</text>
+      `;
+    }
+
+    function renderVisionSection(vision) {
+      el("tensorShapeBadge").textContent = `Shape (${vision.batch_shape.join(", ")}) ${vision.batch_dtype}`;
+      el("fullHeatmapImg").src = vision.full_heatmap_base64;
+      el("croppedHeatmapImg").src = vision.processed_crop_base64;
+      el("yearTilesGrid").innerHTML = vision.year_tiles
+        .map((t) => `<div class="tile-item"><img src="${t.image_base64}" alt="Year ${t.year}"><strong>${t.year}</strong><div>mean ${t.mean_intensity.toFixed(2)}</div></div>`)
+        .join("");
+    }
+
+    function bindAttention() {
+      el("attentionForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const s = el("attentionInput").value.trim();
+        if (s) await fetchAttention(s);
+      });
+      el("attentionPresets").querySelectorAll(".chip").forEach((c) => {
+        c.addEventListener("click", async () => {
+          el("attentionInput").value = c.dataset.text;
+          await fetchAttention(c.dataset.text);
+        });
+      });
+    }
+
+    async function fetchAttention(sentence) {
+      try {
+        const res = await fetch("/api/attention", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sentence })
+        });
+        if (res.ok) renderAttentionMatrix(await res.json());
+      } catch (_) {
+      }
+    }
+
+    function renderAttentionMatrix(attn) {
+      const toks = attn.tokens;
+      let html = `<table class="attn-table"><thead><tr><th></th>${toks.map((t) => `<th>${escapeHtml(t)}</th>`).join("")}</tr></thead><tbody>`;
+      attn.attention_weights.forEach((row, r) => {
+        html += `<tr><th>${escapeHtml(toks[r])}</th>`;
+        row.forEach((w, c) => {
+          const a = clamp(w * 1.65, 0.12, 0.92).toFixed(2);
+          html += `<td class="attn-cell" data-q="${escapeHtml(toks[r])}" data-k="${escapeHtml(toks[c])}" data-w="${w.toFixed(3)}" style="background:rgba(255,255,255,${a}); color:${w > 0.4 ? "#141628" : "#ffffff"}">${w.toFixed(2)}</td>`;
+        });
+        html += "</tr>";
+      });
+      html += "</tbody></table>";
+      const wrap = el("attentionMatrixWrap");
+      wrap.innerHTML = html;
+      wrap.querySelectorAll(".attn-cell").forEach((cell) => {
+        cell.addEventListener("mouseenter", () => {
+          el("attentionHoverReadout").textContent = `Query "${cell.dataset.q}" to key "${cell.dataset.k}": ${cell.dataset.w}`;
+        });
+      });
+      el("archNotes").innerHTML = attn.architecture_notes.map((n) => `<div>${escapeHtml(n)}</div>`).join("");
+    }
+
+    async function init() {
+      initDustCanvas();
+      initScrollAndParallax();
+      bindDrawer();
+      bindControls();
+      bindModelControls();
+      bindAttention();
+
+      renderForecast(computeLocalPrediction(), true);
+
+      try {
+        const res = await fetch("/api/bootstrap");
+        if (!res.ok) return;
+        const data = await res.json();
+        state.hasBackend = true;
+        state.bootstrap = data;
+        state.city = data.location.city;
+        state.classifier = data.models.best_classifier;
+        state.activeModelTab = data.models.best_classifier;
+        el("citySelect").value = state.city;
+        el("classifierSelect").value = state.classifier;
+        el("panelKwInput").value = data.defaults.panel_kw;
+        el("systemCostInput").value = data.defaults.system_cost;
+        el("elecPriceInput").value = data.defaults.electricity_price;
+        el("perfRatioInput").value = data.defaults.performance_ratio;
+        syncSliderText();
+
+        renderForecast(data.prediction, true);
+        renderModelsSection(data.models, data.score_validation);
+        renderExplorerSection(data.exploration, state.city);
+        renderVisionSection(data.vision);
+        renderAttentionMatrix(data.attention);
+      } catch (_) {
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
